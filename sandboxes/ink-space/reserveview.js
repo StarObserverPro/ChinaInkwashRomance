@@ -7,7 +7,7 @@ const Passage=(()=>{
  const extra={left:Fore.willow,right:Fore.bamboo,boat:Ferry.live,rush:Fore.live};
  const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
  const stages=['笠里与衣背','双臂与肩','蓑衣与篙','衣褶与面目'];
- function schedule(){
+ function schedule(boatLive=Ferry.live){
    const list=[];
    function add(id,group,start,end){
      const length=m=>m.path.slice(1).reduce((d,p,i)=>d+Math.hypot(p[0]-m.path[i][0],p[1]-m.path[i][1]),0);
@@ -22,9 +22,9 @@ const Passage=(()=>{
    }
    add('left',Fore.willow,.023,.124);
    add('right',Fore.bamboo,.134,.253);
-   add('boat',Ferry.live.filter(g=>g.subject!=='water'),.273,.492);
+   add('boat',boatLive.filter(g=>g.subject!=='water'),.273,.492);
    add('rush',Fore.live.slice(0,1),.505,.685);
-   add('boat',Ferry.live.filter(g=>g.subject==='water'),.698,.862);
+   add('boat',boatLive.filter(g=>g.subject==='water'),.698,.862);
    add('rush',Fore.live.slice(1),.873,.994);
    return list
  }
@@ -134,11 +134,11 @@ const Passage=(()=>{
    return [res.old,{...res.plates,bank:res.old.bank,boat:res.plates.counter},
      {...res.plates,bank:res.old.bank}]
  }
- function player(canvas,res){
+ function player(canvas,res,custom=null){
    const c=canvas.getContext('2d',{alpha:false}),q=canvas.width/900;
-   const sets=views(res),cache=new Map(),stats={newMarks:0,bytes:0};
+   const sets=custom?.views??views(res),cache=new Map(),stats={newMarks:0,bytes:0};
    // A downsampled copy of the fine boat avoids aliasing in the distance.
-   for(const a of sets.slice(1)){
+   if(!custom)for(const a of sets.slice(1)){
      const s=a.boat,small=surf(Math.round(s.w*1.75),Math.round(s.h*1.75)),g=small.getContext('2d');
      g.imageSmoothingQuality='high';
      g.drawImage(s.pic,0,0,small.width,small.height);
@@ -146,8 +146,8 @@ const Passage=(()=>{
    }
    const legacy=Journey.tiers[3].groups.live.flatMap(g=>g.marks).map((mark,i,a)=>({
      mark,start:.52+i*.454/a.length,span:.454/a.length,layer:'rush',name:'旧稿 · 芦叶与水痕'}));
-   function draw(t,mode=2,extend=true){
-     const cam=Journey.camera(t),layers=sets[mode],entries=extend?(mode?live:legacy):[];
+   function draw(t,mode=2,extend=true,zoom=1){
+     const cam=Journey.camera(t),layers=sets[mode],entries=extend?(custom?.entries[mode]??(mode?live:legacy)):[];
      const additions={},show=[];
      let added=0,waiting=0,shown=0,writing='';
      for(const e of entries){
@@ -155,7 +155,7 @@ const Passage=(()=>{
        if(u<-.94)break;
        if(!cache.has(e.mark.key)){
          if(added){waiting++;continue}
-         const seq=Journey.write(e.mark);
+         const seq=Journey.write(e.mark,custom&&e.layer==='boat'?4:2);
          for(const s of seq)stats.bytes+=s.pic.width*s.pic.height*4;
          cache.set(e.mark.key,seq);stats.newMarks++;added++
        }
@@ -165,19 +165,29 @@ const Passage=(()=>{
        if(u<1)writing=e.name;
        shown++
      }
-     c.setTransform(q,0,0,q,0,0);
+     const anchor=Journey.project(cam,397);
+     const u=Wash.smooth((zoom-1)/1.55),focus=Wash.smooth((zoom-2.55)/2.75);
+     c.setTransform(q*zoom,0,0,q*zoom,q*(450-zoom*mix(450,anchor.x+anchor.k*mix(648,601,focus),u)),
+       q*(250-zoom*mix(250,anchor.y+anchor.k*mix(353,342,focus),u)));
      c.drawImage(layers.far.pic,0,0,900,500);show.push('far');
      function drawPlate(id,foot,end=true){
        const m=Journey.project(cam,foot,end);
        if(Journey.put(c,layers[id],m))show.push(id);
        for(const a of additions[id]||[])Journey.put(c,a,m)
      }
-     drawPlate('bank',282);drawPlate('boat',397);drawPlate('rush',470);
-     if(Journey.floor(c,layers.ground,cam,q))show.push('ground');
+     drawPlate("bank",282);
+     // Request filtered minification of the same fine ink at walking distance.
+     if(custom)c.imageSmoothingQuality="medium";
+     drawPlate("boat",397);
+     if(custom)c.imageSmoothingQuality="low";
+     drawPlate("rush",470);
+     // The ground plane is projected per screen row. Zoom is used only at
+     // the end of the path, where the floor has already left the frame.
+     if(zoom===1&&Journey.floor(c,layers.ground,cam,q))show.push('ground');
      drawPlate('left',430,false);drawPlate('right',430,false);
      return {shown,added,waiting,writing,show,available:entries.length}
    }
    return {draw,stats}
  }
- return {bake,layer,player,stages,live,base,total,shore,counts,views,opacity,face}
+ return {bake,layer,player,schedule,stages,live,base,total,shore,counts,views,opacity,face}
 })();

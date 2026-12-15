@@ -63,3 +63,8 @@ __pycache__/
 !/sandboxes/ink-space/tone_probe.py
 !/sandboxes/ink-space/tone_measure.py
 !/sandboxes/ink-space/tone_refs.json
+
+# Rehearsing one long brush gesture at a time
+!/sandboxes/ink-space/carry.html
+!/sandboxes/ink-space/carry_bake.py
+!/sandboxes/ink-space/carry_check.py

@@ -113,8 +113,8 @@ const Journey=(()=>{
  }
  // A single hand trajectory is integrated once. For the reveal store only
  // its small local footprints. No full sheet is diffused in the frame loop.
- function write(mark){
-   const trace=Wash.stroke(mark),[x,y,w,h]=Nib.bounds(trace),q=2;
+ function write(mark,q=2){
+   const trace=Wash.stroke(mark),[x,y,w,h]=Nib.bounds(trace);
    return Nib.sequence(mark.opacity,trace,w*q,h*q,q,x,y,8)
      .map(pic=>({x,y,w,h,pic}))
  }
