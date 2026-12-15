@@ -1,5 +1,7 @@
 # 水墨江山
 
+**[给后笔留白](docs/INK_RESERVE.md)**　打开 `sandboxes/ink-space/reserve.html`，从一记灰墨看舟子怎样站稳。对照同样的船在预留和不预留时怎样落墨，沿石径看柳竹、蓑衣和水纹逐笔出现。
+
 **[溪桥候渡](docs/INK_WALK.md)**　打开 `sandboxes/ink-space/walk.html`，沿着石径走到水边。把同样的 360 笔分给舟桥或集中在船上，再对照 720 笔细写。可关闭沿途续笔，单看图层如何移动。
 
 **[下一笔画在哪里](docs/INK_INTENT.md)**　打开 `sandboxes/ink-space/intent.html`，比较同一场烟雨里的舟和桥，或同一片云山里的山峰与亭中人。可以逐笔查阅湿底、提墨、等候和省笔的选择，附十二则教材文字及出处。

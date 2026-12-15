@@ -5,16 +5,17 @@ import re
 import sys
 
 
-def bundle(flow=False, *, intent=False, walk=False):
+def bundle(flow=False, *, intent=False, walk=False, reserve=False):
     folder = Path(__file__).resolve().parent
-    if sum((flow, intent, walk)) > 1:
-        raise ValueError("Choose one of --walk, --flow, --intent.")
+    if sum((flow, intent, walk, reserve)) > 1:
+        raise ValueError("Choose one of --reserve, --walk, --flow, --intent.")
     name, entry, title = {
         "house": ("index", "app", "House"),
         "flow": ("flow", "flow", "Flow"),
+        "reserve": ("reserve", "reserve", "Reserve"),
         "walk": ("walk", "walk", "Walk"),
         "intent": ("intent", "reader", "Intent"),
-    }["walk" if walk else "intent" if intent else "flow" if flow else "house"]
+    }["reserve" if reserve else "walk" if walk else "intent" if intent else "flow" if flow else "house"]
     template = (folder / f"{name}.html").read_text(encoding="utf-8")
     files = re.findall(r'<script src="([a-z]+\.js)"></script>', template)
     assert files and files[-1] == f"{entry}.js"
@@ -28,4 +29,4 @@ def bundle(flow=False, *, intent=False, walk=False):
 
 
 if __name__ == "__main__":
-    print(bundle("--flow" in sys.argv, intent="--intent" in sys.argv, walk="--walk" in sys.argv))
+    print(bundle("--flow" in sys.argv, intent="--intent" in sys.argv, walk="--walk" in sys.argv, reserve="--reserve" in sys.argv))

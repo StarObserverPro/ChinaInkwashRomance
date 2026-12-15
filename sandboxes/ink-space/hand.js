@@ -20,10 +20,14 @@ const Hand=(()=>{
      if(n)runs[n-1].stop=angle;
      runs.push({dir,L,angle,stop:0});start=b
    }
+   // A slower, supported wrist damps unintended lateral drift, effort
+   // changes and roll. It never compares a position with a guide point.
+   const control=sat(g.control??0),fling=sat(g.fling??0);
+   const drift=1-.68*control+.35*fling,effort=1-.58*control+.24*fling;
    const pace=g.pace??(.98+.22*signed()),load=g.load??1;
    const flick=leaf?1.55:g.tail==='tip'?1.23:1;
    const speed=Math.max(1.1,Math.min(8,span/38,Math.sqrt(width)*.84))*pace;
-   const give=Math.min(span*.07,width*.76+span*.015);
+   const give=Math.min(span*.07,width*.76+span*.015)*drift;
    // Each phrase costs time. Feed-forward drive integrates to an approximate
    // distance. Deliberate lateral force is applied before the wrist rotates.
    const drive=[],lean=g.lean??signed(),beat=g.beat??signed();
@@ -61,11 +65,11 @@ const Hand=(()=>{
          const age=(j-e.at)/e.duration;
          push+=e.push*bell(age);veer+=e.turn*age*bell(age*.78);twist+=e.twist*bell(age-.7)
        }
-       const drag=1+(wash?.012:.015)*bias;
+       const drag=1+(wash?.012:.015)*bias*drift;
        const fore=f*L*drag,side=f*(give*L/span*(lean*(2.9-5.3*u)+beat*(1.4-7*u+6*u*u))
          +Math.min(give,L*.09)*(arch*(1-2*a)*1.7+bias*.35));
        const steer=(!cut?.63:.38)*(Math.sign(swing)*pre-Math.sign(bend)*post)
-          +veer*(wash?.15:leaf?.29:cut?.71:.46);
+          +veer*(wash?.15:leaf?.29:cut?.71:.46)*drift;
        const dx=dir[0]*fore-dir[1]*(side+steer*fore),dy=dir[1]*fore+dir[0]*(side+steer*fore);
        const pa=sat(u<g.peak?u/Math.max(.01,g.peak):(1-u)/Math.max(.01,1-g.peak));
        const depth=1-g.belly*(1-(.1+.9*Math.sin(pa*PI*.5)));
@@ -74,19 +78,19 @@ const Hand=(()=>{
        const entry=sat(u/(g.headSpan??.14)),exit=sat((1-u)/(g.tailSpan??.27));
        const land=g.head==='tip'?entry:g.head==='press'?(.56+.56*sat(6*entry)):g.head==='round'?.49+.51*sat(3.3*entry):1;
        const rise=g.tail==='tip'?exit**.86:g.tail==='split'?.38+.62*exit:g.tail==='round'?.66+.34*sat(4*exit):1;
-       const pressure=load*Math.max(.11,depth+accents+(wash?.12:leaf?.25:cut?.52:.36)*push+.14*post-.26*pre)*land*rise;
-       const roll=g.side+twist*(wash?.15:leaf?.29:.6)+.24*lean*(.5-u)+.16*arch*(1-2*a)+.52*(post*Math.sign(bend)-pre*Math.sign(swing));
+       const pressure=load*Math.max(.11,depth+accents*effort+(wash?.12:leaf?.25:cut?.52:.36)*push*effort+.14*post-.26*pre)*land*rise;
+       const roll=g.side+twist*(wash?.15:leaf?.29:.6)*effort+.24*lean*(.5-u)*drift+.16*arch*(1-2*a)*effort+.52*(post*Math.sign(bend)-pre*Math.sign(swing));
        drive.push({dx,dy,pressure,roll,u});
      }
      along+=L
    }
    return {origin:path[0].slice(0,2),drive,width,key,kind,head:g.head,tail:g.tail,dry:g.dry,
-     flex:g.flex??1,rate:speed,span};
+     flex:g.flex??1,rate:speed,span,drift,stability:effort};
  }
  // Discrete damped springs. Positions and velocities persist across every
  // change of direction. Tufts on the trailing side carry less ink and slip
  // later. Lifting relaxes the load at a different time for each tuft.
- function write({origin,drive,width,key,kind,head,tail,dry,flex,rate,span},take=0){
+ function write({origin,drive,width,key,kind,head,tail,dry,flex,rate,span,drift=1,stability=1},take=0){
    // Independent realisation of an already chosen motor programme. A new
    // seating of the brush changes compliance, friction and motor effort.
    const env=rng(hash('paper|'+key+'|'+take));
@@ -106,10 +110,10 @@ const Hand=(()=>{
    for(let i=0;i<N;i++){
      let {dx,dy,pressure,roll:spin,u}=drive[i];
      if(take){
-       const angle=rotation(u)*.085;
+       const angle=rotation(u)*.085*drift;
        const v=dx;
        dx-=dy*angle;dy+=v*angle;
-       pressure*=1+.24*effort(u);spin+=.37*pull(u)
+       pressure*=1+.24*effort(u)*stability;spin+=.37*pull(u)*stability
      }
      // The wrist drives velocity. In particular, no position servo at the end.
      const gain=1-Math.exp(-(kind==="bone"?.57:.84)/flex);

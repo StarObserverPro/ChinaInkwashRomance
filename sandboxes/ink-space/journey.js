@@ -32,10 +32,10 @@ const Journey=(()=>{
  }
  // Preserve paper *inside* the hull and inside the stonework if other
  // layers cross them. The arch and the space between the legs stay open.
- function cover(image,id,scale){
+ function cover(image,id,scale,ox=0,oy=0){
    if(id!=='boat'&&id!=='bank')return;
    const c=image.getContext('2d');
-   c.save();c.scale(scale,scale);c.globalCompositeOperation='destination-over';
+   c.save();c.scale(scale,scale);c.translate(-ox,-oy);c.globalCompositeOperation='destination-over';
    c.fillStyle='#f9f6eb';
    c.fill(new Path2D(id==='boat'
      ?'M550 372 L629 381 Q629 348 657 348 L706 350 Q719 356 726 369 L770 357 Q748 398 654 398 L603 397 Q573 391 550 372Z'
@@ -156,5 +156,5 @@ const Journey=(()=>{
    }
    return {draw,stats}
  }
- return {names,tiers,prepare,player,camera,project}
+ return {names,tiers,prepare,player,camera,project,crop,cover,put,floor,write}
 })();

@@ -55,3 +55,6 @@ __pycache__/
 !/sandboxes/ink-space/intent_check.py
 !/sandboxes/ink-space/walk.html
 !/sandboxes/ink-space/walk_check.py
+!/sandboxes/ink-space/reserve.html
+!/sandboxes/ink-space/reserve_check.py
+!/sandboxes/ink-space/reserve_bake.py

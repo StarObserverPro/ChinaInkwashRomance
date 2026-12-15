@@ -8,7 +8,7 @@ const Wash=(()=>{
    const g=mark.gesture,command=Hand.plan(mark);
    const trace=Hand.write(command,take);
    const water=opts.water??mark.water??(mark.kind==='wash'?.91:limit(.74-.8*g.dry,.15,.8));
-   const clock=opts.clock||(()=>1), speedScale=opts.speed??1;
+   const clock=opts.clock||(()=>1), speedScale=opts.speed??mark.tempo??1;
    const density=opts.density??mark.opacity;
    const penWidth=mark.width;
    const supply=rng(hash('feed|'+mark.key+'|'+take));
