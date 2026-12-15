@@ -58,3 +58,8 @@ __pycache__/
 !/sandboxes/ink-space/reserve.html
 !/sandboxes/ink-space/reserve_check.py
 !/sandboxes/ink-space/reserve_bake.py
+
+# Reproducible image measurements only. Local scans remain ignored.
+!/sandboxes/ink-space/tone_probe.py
+!/sandboxes/ink-space/tone_measure.py
+!/sandboxes/ink-space/tone_refs.json
