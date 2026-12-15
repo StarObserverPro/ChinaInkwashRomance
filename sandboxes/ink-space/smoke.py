@@ -9,10 +9,74 @@ from playwright.sync_api import sync_playwright
 from bundle import bundle
 
 
+def check_studio(page):
+    assert page.evaluate("scoreSheet().trials.length") == 96
+    comparisons=page.evaluate("""()=>{
+      const all=[];
+      for(let i=0;i<5;i++){
+        const ex=Lessons.sheet(i,0),a=Choose.choices(ex,19);
+        const [best,shape,chord,cap]=a.options;
+        if(a.pool.length!==96||a.pool.some(c=>!Number.isFinite(c.total)||c.total>best.total))throw Error('ranking');
+        if(JSON.stringify(best.p.path)!==JSON.stringify(cap.p.path)||best.p.key!==cap.p.key)throw Error('cap control');
+        if((i===2||i===4)&&best.shape<chord.shape+.24)throw Error('lost corner');
+        if(i===1&&best.form<cap.form+.18)throw Error('lost tip');
+        all.push(a.options.map(q=>[q.shape,q.relation,q.form].map(s=>Math.round(100*s))))
+      }
+      return all
+    }""")
+    # Recompute after moving a previous leaf only. The 96 proposals must remain identical.
+    shift = page.evaluate("""()=>{
+      const out=[];
+      for(const seed of [19,36,53]){
+        const row=[],sets=[];
+        for(const f of [-1,0,1]){
+          const study=Choose.choices(Lessons.sheet(0,f),seed);
+          const p=study.winner.p;
+          row.push(Math.round(p.path[Math.floor(p.path.length/2)][0]));
+          sets.push(study.pool.map(q=>JSON.stringify(q.p)).sort().join('|'))
+        }
+        if(new Set(sets).size!==1||row[2]-row[0]<35)throw Error('neighbor response');
+        out.push(row)
+      }
+      return out
+    }""")
+    page.locator('#before').click()
+    assert page.evaluate("scoreSheet().strokes.length")==0
+    page.locator('[data-option="3"]').click()
+    assert page.evaluate("scoreSheet().view")==3
+    page.locator('#guide').click()
+    page.locator('[data-case="4"]').click()
+    assert len(page.evaluate("scoreSheet().strokes[0].path"))==4
+    page.locator('[data-scene="scale"]').click()
+    states=page.evaluate("""()=>{
+       const pull=(paper,distance,focus)=>{
+         $('sheetWidth').value=paper;$('sheetWidth').oninput({target:$('sheetWidth')});
+         $('distance').value=distance;$('distance').oninput({target:$('distance')});
+         document.querySelector('[data-focus="'+focus+'"]').click();
+         const q=scoreSheet();return [q.house,q.stone]
+       };
+       return [pull(250,17,'house'),pull(250,116,'house'),pull(250,116,'rock'),
+               pull(167,29,'house'),pull(333,29,'house')]
+    }""")
+    tiny,house,stone,narrow,wide=states
+    assert tiny[0]['lines']<=13 and not tiny[0]['bars'] and not tiny[1]['dry']
+    assert tiny[0]['eaveDetail']==0 and house[0]['eaveDetail']>.4
+    assert house[0]['widthMM']==stone[0]['widthMM']
+    assert house[0]['bars']>stone[0]['bars'] and house[1]['dry']<stone[1]['dry']
+    assert narrow[0]['lines']<wide[0]['lines']
+    page.locator('[data-dist="17"]').click()
+    page.locator('#unscaled').click()
+    assert page.evaluate("scoreSheet().house.lines")>tiny[0]['lines']
+    page.locator('#reset').click()
+    print(dict(study=comparisons,orchid_x=shift,sheet=states))
+
+
 def verify(page):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(Path(__file__).with_name("index.html").resolve().as_uri())
+    check_studio(page)
+    page.locator('[data-scene="house"]').click()
     assert page.evaluate("scoreSheet().strokes.length") == 64
     page.locator('[data-n="10"]').click()
     first = page.evaluate("scoreSheet().strokes")
@@ -68,7 +132,7 @@ def verify(page):
     page.locator("#proof").click()
     initial = page.evaluate("scoreSheet().strokes")
     assert [p["path"] for p in initial] == [p["path"] for p in chosen]
-    changed = sum(a != b for a,b in zip(initial, chosen))
+    changed = sum((a["width"],a["kind"]) != (b["width"],b["kind"]) for a,b in zip(initial, chosen))
     assert changed
     choices = {"changed_brush":0, "wide":0, "narrow":0, "original":0}
     for a,b in zip(initial, chosen):
@@ -81,7 +145,7 @@ def verify(page):
         else:
             choices["original"] += 1
     info = page.evaluate("""()=>{
-      const rerun=scanInk(ref,19,10);
+      const rerun=dressPaper(scanInk(ref,19,10),19,ref.width,ref.height);
       return [scan.examined, scan.trials, JSON.stringify(rerun.proof)===JSON.stringify(scan.proof.slice(0,10)),
          scanInk(surf(80,80),19).strokes.length]
     }""")
@@ -98,8 +162,10 @@ def verify(page):
     page.set_viewport_size({"width":390,"height":844})
     page.goto(bundle().as_uri())
     page.wait_for_function("()=>document.documentElement.scrollWidth===390")
-    assert page.evaluate("scoreSheet().strokes.length") == 64
     page.locator('[data-scene="house"]').click()
+    assert page.evaluate("scoreSheet().strokes.length") == 64
+    assert page.evaluate("()=>{app.zoom=.085;paint();return scoreSheet().strokes.length}")<20
+    page.locator('#reset').click()
     page.locator('[data-n="8"]').click()
     page.locator("#play").click()
     page.wait_for_function("()=>!app.playing&&app.progress>=8")

@@ -100,7 +100,7 @@ function renderWorld(c,v,S,ox,oy,budget,track,plain){
  // Pale masses go behind the contour regardless of the order in which the user reveals them.
  const queue=chosen.map((s,i)=>[s,sat(budget-i)]).sort((a,b)=>+(b[0].p.kind==='wash')-+(a[0].p.kind==='wash'));
  for(const [{p,opacity,runs,width,faceClip,seen},t] of queue){
-   const tex=inkTexture(p.key,p.kind,p.level===0||p.length>3.8);
+   const tex=p.gesture?Nib.texture(p):inkTexture(p.key,p.kind,p.level===0||p.length>3.8);
    c.save();if(faceClip){polygon(c,faceClip);c.clip()}
    for(let run of runs)stroke(c,tex,run,width,opacity*(track&&p.id!==target?.24:1),t);
    if(p.id===target)detail={p,runs,tex,t,seen,width,opacity};

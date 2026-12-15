@@ -10,6 +10,7 @@ function resize(){
 }
 function controls(){
  let flat=app.type==='scan';
+ document.body.classList.toggle('work',Studio.active());$('studio').hidden=!Studio.active();
  for(let k of ['orbit','follow','land'])$(k).hidden=flat||k==='land'&&app.type!=='house';
  for(let k of ['source','upload','fixture','proof'])$(k).hidden=!flat;
  for(let k of ['orbit','follow','land','source','proof']){
@@ -21,7 +22,7 @@ function controls(){
  $('orbit').textContent=app.orbit?'停转':'环看';
  $('source').textContent=app.source?'只看墨画':'对照原图';
  $('tip').textContent=flat?'双尺度寻边 · 试选笔路':'拖动旋转 · 滚轮缩放';
- sheet.style.cursor=flat?'default':'grab'
+ sheet.style.cursor=flat||Studio.active()?'default':'grab'
 }
 function report(limit,desc,msg){
  let n=Math.min(limit,Math.ceil(app.playing?app.progress:app.count));
@@ -51,7 +52,7 @@ function pin(c,x,y,r){
 function sample(detail,S,ox,oy){
  const item=world.pens.find(s=>s.id===(world.cube?'横11':'檐1'));
  const c=$('sample').getContext('2d');c.clearRect(0,0,680,98);
- const tex=inkTexture(item.key,item.kind,true);
+ const tex=detail?.tex??(item.gesture?Nib.texture(item):inkTexture(item.key,item.kind,true));
  c.drawImage(tex,0,1,680,96);
  $('what').textContent=world.cube?'方体 · 前上棱':'山居 · 前檐长笔';
  pin(c,app.u*680,12,7);
@@ -95,36 +96,48 @@ function paintFlat(c,n){
  chosen.forEach((p,i)=>{
    let pts=p.path.map(([u,v])=>[cx+(u-.5)*rw,cy+(v-.5)*rh]);
    const broad=['dry','wash'].includes(p.kind);
-   stroke(c,inkTexture(i+app.seed,p.kind,i<10),pts,Math.max(1,p.width*Math.max(rw,rh)*(broad?1.64:2.32)),p.opacity,sat(n-i))
+   stroke(c,p.gesture?Nib.texture({...p,key:i+app.seed}):inkTexture(i+app.seed,p.kind,i<10),pts,Math.max(1,p.width*Math.max(rw,rh)*(broad?1.64:2.32)),p.opacity,sat(n-i))
  });
  report(scan.strokes.length,chosen.length?scan.examined+' 条候选  ·  '+(app.proof?'每笔试墨四次':'按原笔宽落墨'):'未找到可画的结构，请换一张图',chosen.at(-1)?.role||'')
+}
+function liveView(){
+ const v=observe(world,((app.yaw%360+360)%360)*PI/180,app.tilt*PI/180);
+ const S=Math.min(w/(world.cube?5.25:7.35),h/(world.cube?6.95:7.85))*app.zoom;
+ const sides=v.panels.flat().map(pt=>pt[0]);
+ const span=(Math.max(...sides)-Math.min(...sides))*S;
+ const paper=InkScale.frame(Studio.paperMM,w,'subject',{subject:span}).forObject('subject');
+ const view=InkScale.building(v,S,paper);
+ return {view,S,paper}
 }
 function paint(){
  if(!w)return;
  const c=ctx,n=app.playing?app.progress:app.count;
  c.fillStyle=baseColor;c.fillRect(0,0,w,h);
- if(app.type==='scan')paintFlat(c,n);
+ if(Studio.active())Studio.paint(c,w,h);
+ else if(app.type==='scan')paintFlat(c,n);
  else{
-   const land=app.type==='house'&&app.land;
+   const land=app.type==='house'&&app.land&&app.zoom>.55;
    if(land){c.save();if(app.follow)c.globalAlpha=.18;c.drawImage(scenery(sheet.width,sheet.height),0,0,w,h);c.restore();inscription(c)}
-   let view=observe(world,((app.yaw%360+360)%360)*PI/180,app.tilt*PI/180);
-   let S=Math.min(w/(world.cube?5.25:7.35),h/(world.cube?6.95:7.85))*app.zoom;
+   const {view,S,paper}=liveView();
    let ox=w*(land?.521:.5),oy=h*(land?.505:w<=690?.46:.467)+S*(world.cube?1.46:1.5)*cos(app.tilt*PI/180);
 
    let res=renderWorld(c,view,S,ox,oy,n,app.follow,!land);
    let lastPen=res.chosen.at(-1)?.p;
    report(Math.min(80,view.strokes.length),lastPen?brushNames[lastPen.kind]+'　'+lastPen.role:'起笔',Math.round(((app.yaw%360)+360)%360)+'°  /  '+Math.round(app.tilt)+'°');
+   $('tip').textContent=paper.span.toFixed(1)+' mm　·　拖动旋转或缩放';
    if(app.follow)sample(res.detail,S,ox,oy)
  }
  c.fillStyle=c.createPattern(paper,'repeat');c.fillRect(0,0,w,h);
 }
 function home(){app.yaw=32;app.tilt=19;app.zoom=1;app.orbit=false;app.playing=false}
 function load(type,reset=true){
+ if(Studio.active()||['study','scale'].includes(type))window.scrollTo(0,0);
  if(reset){home();app.follow=false;app.source=false;app.count=type==='box'?9:type==='scan'?10:64}
  app.type=type;app.playing=false;if(stock.size>475)stock.clear();
- if(type==='scan'){scan=scanInk(ref,app.seed);app.count=Math.min(scan.strokes.length,app.count)||10}
- else world=model(type,app.seed);
- controls();paint()
+ if(Studio.active())Studio.load(reset);
+ else if(type==='scan'){scan=dressPaper(scanInk(ref,app.seed),app.seed,ref.width,ref.height);app.count=Math.min(scan.strokes.length,app.count)||10}
+ else world=dressModel(model(type,app.seed),app.seed);
+ controls();resize()
 }
 let queue=false;
 function tick(t){
@@ -148,12 +161,12 @@ $('play').onclick=()=>{
  if(app.playing){setN(Math.max(1,Math.ceil(app.progress)));return}
  app.count=Math.min(app.count,+$('budget').max);app.playing=true;app.progress=.01;last=performance.now();controls();request()
 };
-$('reset').onclick=()=>{home();controls();paint()};
+$('reset').onclick=()=>{if(Studio.active()){app.seed=19;Studio.reset();load(app.type);return}home();controls();paint()};
 for(let k of ['land','source','follow','orbit','proof'])$(k).onclick=()=>{app[k]=!app[k];controls();request()};
 $('shuffle').onclick=()=>{app.seed+=17;load(app.type,false)};
 $('fixture').onclick=()=>{ref=scanFixture();load('scan',false)};
 $('help').onclick=()=>$('details').showModal();
-$('save').onclick=()=>{let a=document.createElement('a');a.download='Ink-'+app.type+'-'+app.seed+'.png';a.href=sheet.toDataURL('image/png');a.click()};
+$('save').onclick=()=>{let a=document.createElement('a');a.download='Ink-'+app.type+'-'+app.seed+'.png';a.href=(Studio.active()?Studio.exportPicture():sheet).toDataURL('image/png');a.click()};
 $('file').onchange=async ev=>{
  let f=ev.target.files[0];if(!f)return;
  try{
@@ -171,9 +184,9 @@ $('sample').onpointerdown=$('sample').onpointermove=e=>{
 };
 const taps=new Map();
 function rotate(dx,dy){app.yaw+=dx;app.tilt=Math.max(4,Math.min(64,app.tilt+dy));app.orbit=false;controls();request()}
-function zoom(r){app.zoom=Math.min(3,Math.max(.56,app.zoom*r));request()}
+function zoom(r){app.zoom=Math.min(3,Math.max(.085,app.zoom*r));request()}
 sheet.onpointerdown=e=>{
- if(app.type==='scan')return;
+ if(app.type==='scan'||Studio.active())return;
  taps.set(e.pointerId,[e.clientX,e.clientY]);sheet.setPointerCapture(e.pointerId)
 };
 sheet.onpointermove=e=>{
@@ -184,15 +197,16 @@ sheet.onpointermove=e=>{
  taps.set(e.pointerId,next)
 };
 sheet.onlostpointercapture=sheet.onpointerup=sheet.onpointercancel=e=>taps.delete(e.pointerId);
-sheet.onwheel=e=>{if(app.type!=='scan'){e.preventDefault();zoom(Math.exp(-.001*e.deltaY))}};
-sheet.onkeydown=e=>{if(app.type==='scan')return;
+sheet.onwheel=e=>{if(app.type!=='scan'&&!Studio.active()){e.preventDefault();zoom(Math.exp(-.001*e.deltaY))}};
+sheet.onkeydown=e=>{if(app.type==='scan'||Studio.active())return;
  let v=({ArrowRight:[5,0],ArrowLeft:[-5,0],ArrowUp:[0,5],ArrowDown:[0,-5]})[e.key];if(v){e.preventDefault();rotate(...v)}
 };
-window.onresize=resize;load('house');resize();
+window.onresize=resize;Studio.bind();load('study');
 // Keep a small, inspectable record of the strokes. No source image bytes or local path.
 function scoreSheet(){
  const n=app.playing?app.progress:app.count;
- const result={version:1,scene:app.type,seed:app.seed,budget:n};
+ if(Studio.active())return Studio.record();
+ const result={version:2,scene:app.type,seed:app.seed,budget:n};
  if(app.type==='scan'){
    const pens=app.proof&&scan.proof||scan.strokes;
    result.proof=app.proof;
@@ -200,11 +214,12 @@ function scoreSheet(){
      ...p,key:i+app.seed,initialKind:scan.strokes[i].kind,initialWidth:scan.strokes[i].width
    }))
  }else{
-   const view=observe(world,((app.yaw%360+360)%360)*PI/180,app.tilt*PI/180);
+   const {view,paper}=liveView();
+   result.sheetMM=Studio.paperMM;result.projectedMM=paper.span;result.fineMM=paper.pen;
    result.camera={yaw:app.yaw,tilt:app.tilt,zoom:app.zoom};
-   result.strokes=view.strokes.slice(0,Math.ceil(n)).map(({p,runs,opacity})=>({
-     id:p.id,key:p.key,role:p.role,kind:p.kind,path:p.path,width:p.width,transverse:p.v,
-     opacity,visible:runs.map(run=>[run[0][2],run.at(-1)[2]])
+   result.strokes=view.strokes.slice(0,Math.ceil(n)).map(({p,runs,opacity,width,detail})=>({
+     id:p.id,key:p.key,gesture:p.gesture,note:p.note,role:p.role,kind:p.kind,path:p.path,width:p.width,transverse:p.v,
+     projectedWidth:width,detail,opacity,visible:runs.map(run=>[run[0][2],run.at(-1)[2]])
    }))
  }
  return result

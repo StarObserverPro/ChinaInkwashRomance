@@ -1,5 +1,5 @@
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k);
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>Math.hypot(...a);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+(a[2]??0)*(b[2]??0),norm=a=>Math.hypot(...a);
 const unit=a=>mul(a,1/(norm(a)||1)),between=(a,b,k)=>add(a,mul(sub(b,a),k));
 function model(type,seed){
  const cube=type==='box', faces=[], pens=[],r=rng(seed), signs=[1,-1];
