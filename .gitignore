@@ -42,3 +42,10 @@ __pycache__/
 !/sandboxes/text-to-brush/teaching-text.md
 !/sandboxes/text-to-brush/replay.py
 !/sandboxes/text-to-brush/study_gap.py
+
+# Browser-only ink study. Keep local image inputs and exports out of version control.
+!/sandboxes/ink-space/
+!/sandboxes/ink-space/index.html
+!/sandboxes/ink-space/*.js
+!/sandboxes/ink-space/smoke.py
+!/sandboxes/ink-space/bundle.py
