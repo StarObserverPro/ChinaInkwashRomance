@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水墨江山 · 见水落墨</title>
+<style>
+:root{--paper:#f9f6eb;--ink:#23372f;--soft:#5c675f;--red:#a23d27;--rule:#283d3226;--teal:#226c67;--serif:STKaiti,KaiTi,"Noto Serif CJK SC","Songti SC",serif}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.68 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{max-width:1520px;margin:auto;padding:0 4.2% 44px}header,nav,.row,.options,.title,.label{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding:20px 0}
+b,h1,h2,.tag{font-family:var(--serif);font-weight:600}b{font-size:23px;letter-spacing:.16em}.seal{color:#fff8e6;background:var(--red);font:600 16px/1.2 var(--serif);padding:5px 6px;transform:rotate(-3deg);border-radius:3px}
+button,a{font:inherit;cursor:pointer;white-space:nowrap;color:inherit;background:none;border:0;padding:7px 12px;text-underline-offset:3px;border-radius:4px}button:hover,a:hover{background:#20392a0a}button:disabled{opacity:.38;cursor:default}
+button[aria-pressed=true]{color:var(--red);background:#b7634711}button:focus-visible{outline:2px solid var(--teal)}
+nav{gap:9px}nav button{font-size:16px}
+nav button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.title{margin-top:27px;justify-content:space-between;align-items:flex-end}h1{font-size:clamp(26px,2.3vw,38px);margin:0;line-height:1.36;letter-spacing:.05em}
+h2{font-size:22px;margin:0}.subtitle,p{margin:6px 0;color:var(--soft)}.label{gap:9px}
+.options{gap:14px 30px;margin:20px 0 14px;padding-block:9px;border-block:1px solid var(--rule);font-size:14px}
+.options button{padding:6px 9px}.options .right{margin-left:auto}.options .label{gap:4px}
+input[type=range]{accent-color:var(--red);width:clamp(92px,10vw,160px)}output{color:var(--red);font-variant-numeric:tabular-nums;min-width:30px}small,.soft{font-size:13px;color:var(--soft)}
+.row{justify-content:space-between}.action{color:var(--paper);background:var(--red);padding-inline:18px}.action:hover{background:#842f1c}
+#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{min-width:0;padding:14px 5px 10px}article+article{border-left:1px solid var(--rule);padding-left:18px}
+article .index{font:19px var(--serif);color:var(--red)}
+article h2{letter-spacing:.09em;font-size:21px}article button{padding:3px 5px;color:var(--red);font-size:14px}
+canvas{display:block;max-width:100%}.land{width:100%;aspect-ratio:760/480;cursor:zoom-in;margin:7px auto 4px}
+#panels.large{display:block}#panels.large article{display:none}
+#panels.large article.selected{display:block;border:0;padding:8px;max-width:940px;margin:auto}
+#panels.large canvas{width:min(100%,89vh);cursor:zoom-out}
+.status{font-size:14px;min-height:48px;line-height:1.85;color:var(--soft)}
+.rule{border-top:1px solid var(--rule);padding-top:12px;margin-top:14px}
+#sequence{display:flex;flex-wrap:wrap;gap:3px 10px;margin:13px 0}
+#sequence button{font-size:14px;padding:5px 10px;border:1px solid var(--rule)}
+#sequence button.current{border-color:var(--red);color:var(--red)}
+#sequence span{font-size:12px;color:var(--red)}.tag{color:var(--red);font-size:17px}
+#decision{font-size:14px}.body{max-width:1100px;margin:20px auto 0}.sample{display:grid;grid-template-columns:125px minmax(0,1fr) 176px;align-items:center;border-bottom:1px solid var(--rule);padding:0 8px;gap:20px}
+.sample h2{font-size:19px;letter-spacing:.16em}.sample canvas{width:100%;cursor:crosshair}
+.sample .stats{line-height:2}.stats span{font-variant-numeric:tabular-nums;color:var(--red)}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#pair canvas{width:100%}#pair h2{font-size:20px}
+#more{max-width:min(610px,91vw);color:var(--ink);border:1px solid var(--rule);padding:28px;background:var(--paper)}
+#more p{margin-bottom:16px}#more a{padding:0;color:var(--red);white-space:normal}
+#more::backdrop{background:#19251e70}#close{float:right}.legend{color:var(--teal)}[hidden]{display:none!important}
+@media(max-width:1000px){#panels{gap:7px}article+article{padding-left:9px}main{padding:0 3% 35px}header{gap:3px}nav{gap:1px}nav button{font-size:14px;padding:7px 9px}b{font-size:19px}.options .right{margin:0}.options{gap:8px 14px}.sample{grid-template-columns:95px 1fr 135px;gap:8px;font-size:13px}}
+@media(max-width:780px){
+ main{padding:0 4.2% 35px}header{padding:12px 0;gap:9px}nav{order:3;width:100%;justify-content:space-between}nav button{flex:1}
+ .title{margin-top:16px;gap:6px}.subtitle,.status{font-size:14px}.options{margin:10px 0;padding:6px 0}
+ #panels,#pair{display:block}article,article+article{border:0;border-bottom:1px solid var(--rule);padding:15px 0 10px}
+ .status{min-height:0}.sample{display:grid;grid-template-columns:1fr auto;padding:12px 0 0}
+ .sample canvas{grid-column:1/-1;grid-row:2}.sample h2{font-size:17px}.sample .stats{font-size:13px;line-height:1.5;text-align:right}
+ .options button{padding-inline:7px}.options input{width:100px}#sequence{gap:5px}#sequence button{font-size:13px;padding-inline:7px}
+ #pair h2{margin-top:10px}.tools button{padding-inline:6px}.tools{gap:5px}.action{padding:5px 10px}
+}
+</style>
+<body>
+<main>
+<header>
+ <div class="label"><span class="seal">试墨</span><b>水墨江山</b></div>
+ <nav><button data-tab="forms" aria-pressed="true">一山三写</button><button data-tab="motion">一笔疾徐</button><button data-tab="layers">湿纸叠墨</button></nav>
+ <div class="label tools"><button id="save">存图</button><button id="help">说明</button></div>
+</header>
+<section id="forms">
+ <div class="title"><div><h1>溪山留瀑</h1><p class="subtitle">同一道山势，三种用笔。看哪几笔托住了山，哪一处纸白成了水。</p></div>
+ <div class="label"><button id="showWater">看纸上水分</button><button class="action" id="rerun">换一局</button></div></div>
+ <div class="options">
+  <div class="label">着眼处　<button data-focus="0" aria-pressed="true">全山</button><button data-focus="1">阴阳面</button><button data-focus="2">瀑口</button></div>
+  <label class="label">最多　<input id="budget" type="range" min="8" max="36" step="1" value="27"><output id="budgetVal">27</output> 笔</label>
+  <label class="label"><input id="balance" type="checkbox" checked>中幅偏好线面均衡</label>
+  <small class="right" id="working" aria-live="polite">备纸中</small>
+ </div>
+ <div id="panels"></div>
+ <div id="summary" class="rule"></div>
+ <div class="row" style="margin-top:18px">
+   <span class="tag" id="trackTitle">看笔序</span>
+   <div class="label"><button id="play">逐组回看</button><button id="all">三幅并看</button><button id="export">存笔谱</button></div>
+ </div>
+ <div id="sequence"></div><div id="decision"></div>
+</section>
+<section id="motion" hidden>
+ <div class="title"><div><h1>一笔里的快与慢</h1><p class="subtitle">同一笔的接触轨迹和提按保持不变，只改各段停留的时间。细线表示相对速度。</p></div><button id="resetPen">复位</button></div>
+ <div class="options">
+   <label class="label">笔中水　<input id="water" type="range" min="5" max="100" value="26"><output>26</output></label>
+   <label class="label">墨浓度　<input id="density" type="range" min="8" max="100" value="80"><output>80</output></label>
+   <label class="label">侧倾　<input id="lean" type="range" min="-80" max="80" step="2" value="42"><output>42</output></label>
+   <button class="right" id="compareWet">换成饱水笔</button>
+ </div>
+ <div class="body" id="swatches"></div>
+ <div class="body"><p id="local"></p><small>在墨迹上移动或轻点，比较朱线处的速度、液桥状态和偏墨。长白缝按画幅横向 40% 至 62% 之间的内部连续浅缝估算。偏墨值取两侧落墨权重之差除以总量，正值偏向行笔左侧。参数均为模型相对量。</small></div>
+</section>
+<section id="layers" hidden>
+ <div class="title"><div><h1>趁湿，还是等干</h1><p class="subtitle">横笔先铺，第二笔从右上斜切。看它怎样进入湿区，又怎样离开。</p></div><button id="prewet">看第二笔落下前的水分</button></div>
+ <div class="options">
+  <div class="label"><button data-pair="0" aria-pressed="true">浓破淡</button><button data-pair="1">淡破浓</button><button data-pair="2">水破墨</button><button data-pair="3">墨破水</button></div>
+  <label class="label right">两笔间隔　<input id="delay" type="range" min="0" max="76" value="4" step="2"><output>4</output> 步</label>
+ </div>
+ <div class="body"><div id="pair">
+  <div><h2>按当前间隔落笔</h2><canvas id="now" width="720" height="510"></canvas></div>
+  <div><h2>第一层干透再落笔</h2><canvas id="dry" width="720" height="510"></canvas></div>
+ </div><div class="rule" id="layersNote"></div></div>
+</section>
+</main>
+<dialog id="more"><button id="close">关闭</button><h2>取形、运笔与读画</h2>
+<p>山崖的五处结构各备有阔笔和勾线，还能加皴、点苔、画松或接水。三幅从同一张白纸起步，笔数上限相同。每幅按自己的用笔偏好独立搜索。每一组候选先在小样上走六遍，每遍再看最多两组，试当下接写、等干和停笔。只实画选中的一组，再读纸上已有的墨与水。</p>
+<p>三幅的共同评判只看山势、明暗面、瀑口与纸白。它依赖预设的局部观察区。各自搜索时还考虑线面比例、没交代过的部位、笔数、湿区混墨及试写结果的波动。取消「中幅偏好线面均衡」，中幅选笔时就不再计较用了几组线、几组面。若加笔收益很小便停笔。点画面放大，点下方笔组回到落笔当时。水分图里青色表示表水，赭色表示纤维中尚存的水。</p>
+<p>单笔对照让同一批毫束在同一处经过不同的时长。液桥接通和回缩使用两套时间尺度，毫束分合、倾侧与储水共同改变落墨。湿纸只让可移动的颜料迁移，固定的墨仍留在原处。干透对照把剩余颜料原位固定。这些参数用于视觉试验，未经实物标定。</p>
+<p>参看 <a href="https://mskj.caa.edu.cn/info/1010/18051.htm" target="_blank" rel="noopener">中国美术学院《山石画法》</a>、<a href="https://www.metmuseum.org/art/collection/search/73163" target="_blank" rel="noopener">张大千《峰晴隔雨图》</a>、<a href="https://tcmb.culture.tw/zh-tw/detail?id=14000151132&amp;indexCode=MOCCOLLECTIONS" target="_blank" rel="noopener">国立历史博物馆藏《山水》</a>、<a href="https://arxiv.org/html/1909.09098v1" target="_blank" rel="noopener">水彩液滴实验</a>。</p>
+</dialog>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="cliff.js"></script>
+<script src="wash.js"></script>
+<script src="strategy.js"></script>
+<script src="samples.js"></script>
+<script src="flow.js"></script></html>

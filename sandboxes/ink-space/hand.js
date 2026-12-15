@@ -97,7 +97,7 @@ const Hand=(()=>{
    const tufts=[];
    for(let j=0;j<count;j++){
      const k=(j+.35+.3*r())/count,b=2*k-1,clump=grain(k);
-     tufts.push({b,clump,trim:r(),ink:.94+.23*r()+.14*clump,slip:.74+.29*r()+.15*clump,
+     tufts.push({index:j,b,clump,trim:r(),ink:.94+.23*r()+.14*clump,slip:.74+.29*r()+.15*clump,
        x:0,y:0,vx:0,vy:0,exposure:r(),broken:0,gap:0})
    }
    const N=drive.length,steps=[],widths=new Float32Array(N);
@@ -173,11 +173,11 @@ const Hand=(()=>{
        if(a>.005&&rad>.001){
          const offset=(f.y-y)*tx-(f.x-x)*ty;
          if(a>.085){lo=Math.min(lo,offset-rad);hi=Math.max(hi,offset+rad)}
-         segments.push({x0,y0,x:f.x,y:f.y,rad,a})
+         segments.push({x0,y0,x:f.x,y:f.y,rad,a,tuft:f.index,side:b})
        }
      }
      widths[i]=Math.max(0,hi-lo)/width;
-     steps.push({x,y,z,u,roll,segments})
+     steps.push({x,y,z,u,roll,speed,tx,ty,segments})
    }
    return {steps,N,widths,dry,wash,width,key}
  }

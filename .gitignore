@@ -49,3 +49,5 @@ __pycache__/
 !/sandboxes/ink-space/*.js
 !/sandboxes/ink-space/smoke.py
 !/sandboxes/ink-space/bundle.py
+!/sandboxes/ink-space/flow.html
+!/sandboxes/ink-space/flow_check.py
