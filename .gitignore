@@ -51,3 +51,5 @@ __pycache__/
 !/sandboxes/ink-space/bundle.py
 !/sandboxes/ink-space/flow.html
 !/sandboxes/ink-space/flow_check.py
+!/sandboxes/ink-space/intent.html
+!/sandboxes/ink-space/intent_check.py

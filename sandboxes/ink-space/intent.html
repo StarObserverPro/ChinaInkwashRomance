@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水墨江山 · 下一笔画在哪里</title>
+<style>
+:root{--base:#f9f6eb;--ink:#203730;--soft:#52645b;--accent:#a53620;--line:#d6d7c8;--serif:"STKaiti","KaiTi","Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:15px/1.7 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}main{width:94%;max-width:1500px;margin:auto;padding-bottom:50px}
+header,.row,.actions,.tools,.patterns,nav,.subject,.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.row,.subject,.top{justify-content:space-between}header{padding:16px 0;border-bottom:1px solid var(--line)}nav{gap:6px}
+h1,h2,h3,p{margin:0}b,h1,h2,h3{font:600 20px/1.5 var(--serif);letter-spacing:.07em}
+h1{font-size:clamp(25px,2.5vw,36px)}h3{font-size:18px}.seal{font:600 16px/1.3 var(--serif);color:var(--base);background:var(--accent);padding:5px;transform:rotate(-3deg);border-radius:3px}
+button,a,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select{padding:6px 11px;border:0;background:none;border-radius:4px;white-space:nowrap}
+button:hover,select:hover{background:#213d3010}button:focus-visible,a:focus-visible{outline:2px solid var(--accent)}
+button[aria-pressed=true]{background:#a5362010;color:var(--accent)}nav button[aria-pressed=true]{background:var(--ink);color:white}
+button:disabled{cursor:wait;opacity:.52}small,.soft,#progress{font-size:13px;color:var(--soft)}.red,output{color:var(--accent)}
+.top{margin:18px 0 13px}#question{color:var(--soft);padding-top:3px}.tools{font-size:14px;gap:10px 24px;padding:9px 0;border-block:1px solid var(--line)}
+.tools label{display:inline-flex;gap:7px;align-items:center}input{accent-color:var(--accent)}input[type=range]{width:105px;margin:0 3px}output{min-width:37px}#progress{margin-left:auto}
+.spread,.compare{display:grid;grid-template-columns:1fr 1fr;gap:0}
+article{min-width:0;padding:17px 2.3% 12px 0}article+article{padding-right:0;padding-left:2.3%;border-left:1px solid var(--line)}
+.subject{margin-bottom:4px}.subject h2 span{font-size:16px;color:var(--accent);margin-right:10px}canvas{width:100%;display:block;aspect-ratio:9/5;cursor:zoom-in}
+.spread.large{display:block}.large article{display:none}.large article.show{display:block;max-width:1024px;padding-inline:0;margin:auto;border:0}.large canvas{cursor:zoom-out}
+.foot{color:var(--soft);font-size:14px;min-height:1.8em}.study{border-block:1px solid var(--line);padding:12px 0}.patterns{gap:2px}
+#goal{margin-top:6px}.compare article{padding-block:10px}#detail{color:var(--soft);font-size:14px;margin-top:6px}
+select{background:#2845320c;padding:5px 7px;max-width:100%;font-size:14px}#rules{display:grid;grid-template-columns:repeat(2,1fr);column-gap:5%;padding-top:12px}
+.rule{padding:15px 0;border-bottom:1px solid var(--line)}.rule p{margin:5px 0}.rule p+p{color:var(--soft)}a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;font-size:13px;display:inline-block;margin-right:12px}
+.meta{margin:12px 0;font-size:14px;color:var(--soft)}summary{cursor:pointer;color:var(--ink)}
+.ledger{font-size:14px;padding-top:7px;color:var(--soft)}.verdict{margin:5px 0}.note{font-size:14px}.right{margin-left:auto}
+@media(max-width:920px){.tools{gap:7px 14px}.tools #progress{margin-left:0}button{padding:6px 8px}.tools input[type=range]{width:80px}h2{font-size:17px}}
+@media(max-width:730px){header{padding:10px 0}nav{order:3;width:100%}nav button{flex:1;font-size:15px}main{width:92%}.top{margin-top:13px}.top .actions{margin-left:auto}.spread,.compare,#rules{display:block}article,article+article{border:0;padding:12px 0}.spread article+article,.compare article+article{border-top:1px solid var(--line)}.actions,.row{gap:2px}.tools{gap:5px 10px}.subject{margin:0}.subject h2 span{margin-right:5px}.tools #progress{width:100%}.note,.ledger{font-size:13px}.patterns button{padding-inline:7px}b{font-size:18px}header .actions button{font-size:14px}}
+</style>
+<body>
+<main>
+ <header>
+  <div class="actions"><span class="seal">画课</span><b>水墨江山</b></div>
+  <nav><button data-scene="rain" aria-pressed="true">烟雨江南</button><button data-scene="peak">白云出岫</button></nav>
+  <div class="actions"><button id="read">读教材</button><button id="save">存对照</button><button id="json">存笔谱</button></div>
+ </header>
+ <div class="top"><div><h1 id="title">同一场雨，先看桥还是舟？</h1><p id="question"></p></div>
+ <div class="actions"><button id="reset">复位</button><button id="again" class="red">换次推演</button></div></div>
+ <div class="tools">
+  <label>纸宽 <input id="cm" type="range" min="16" max="35" value="26"><output>26 cm</output></label>
+  <label>上限 <input id="budget" type="range" min="40" max="85" value="69"><output>69 笔</output></label>
+  <div class="patterns"><button data-economy="0" aria-pressed="true">层层交代</button><button data-economy="1">少笔点醒</button></div>
+  <div class="patterns"><button data-condition="0" aria-pressed="true">湿底画桥</button><button data-condition="1">干底画桥</button></div>
+  <span id="progress" aria-live="polite"></span>
+ </div>
+ <div class="spread" id="spread"></div>
+ <section class="study">
+  <div class="row"><h2>下一笔画在哪里</h2><div id="regions" class="patterns"></div><button id="partial">只看到这里</button></div>
+  <div id="goal"></div><div class="compare" id="comparison"></div>
+  <p id="detail">沿拟落笔位置读取纸水和墨色。每个候选在相同的十二组假设下比较。数值是试验用的相对量。</p>
+  <details class="meta"><summary>回看成稿，哪里多留了白？</summary><p id="result"></p>
+  <p>在预先指定的位置各取 13 × 13 个像素，以红通道相对纸色的下降量估算深浅。0 接近纸白，100 接近墨黑。这些读数只供复查，不参与选笔，也不衡量人的注意力。</p></details>
+ </section>
+ <div class="row" id="reading" style="padding-top:17px"><h2>教材里怎样说</h2><div class="patterns"><button id="all">全部十二则</button><button id="back">回画面 ↑</button></div></div>
+ <div id="rules"></div>
+ <details class="meta"><summary>推演方法与适用范围</summary>
+ <p>同一题的两幅画共用构图、动作、纸幅、天气和随机种子，只换着眼处。每局抽取 384 次笔组组合，剔除超出纸上尺度或笔数的方案，用十二组扰动比较预期与波动，再检查局部替代。基本形是预设的，亭中人连同坐姿在两幅都保留。窗栏、树点、短皴可以放弃。</p>
+ <p>正式写每一笔之前，沿拟落笔带读取已有墨与水。在轻重、干湿、等候及省笔间选择。基础笔保证题材成立，只有附加笔能跳过。每次更新读的都是实际纸面，试算候选采用近似估值。选择单笔时，红点标出计划起笔处。光照按预设左亮右暗分面，纸宽控制重复细节的取舍。数值没有经过眼动或实物标定。</p>
+ <p>这两道题按教材文字手工编排。文字用于设定条件与选择范围。试验没有逐图临摹、识别任意景物或训练模型。作品、纸面模拟及选笔都可离线运行。只有查阅原文需要联网。</p>
+ </details>
+</main>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="peakbank.js"></script>
+<script src="reading.js"></script>
+<script src="intent.js"></script>
+<script src="reader.js"></script></body></html>
