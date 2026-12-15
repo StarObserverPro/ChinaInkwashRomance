@@ -1,17 +1,24 @@
 /* Two-scale contour tracing and seeded short-horizon stroke selection, all in paper space. */
 (() => {
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  function simplify(points, eps, depth=0) {
-    const [x,y] = points[0], [u,v] = points.at(-1), dx=u-x, dy=v-y;
-    let k=0, max=eps*eps;
-    for (let i=1;i<points.length-1;i++) {
-      const a=points[i][0]-x, b=points[i][1]-y, t=clamp((a*dx+b*dy)/(dx*dx+dy*dy||1),0,1);
-      const d=(a-dx*t)**2+(b-dy*t)**2;
-      if (d>max) { k=i; max=d; }
+  // The detector keeps the full chain as evidence. Pass only widely spaced
+  // local means to the hand. A bend costs the same travel as an open run.
+  function cues(points, travel, start, end, spacing) {
+    const count=Math.max(1,Math.round((travel[end]-travel[start])/spacing));
+    const step=(travel[end]-travel[start])/count, path=[points[start]];
+    let i=start;
+    for(let k=1;k<count;k++){
+      const t=travel[start]+k*step, radius=step*.52;
+      while(i<end&&travel[i]<t-radius)i++;
+      let x=0,y=0,sum=0;
+      for(let j=i;j<=end&&travel[j]<t+radius;j++){
+        const weight=1-Math.abs(travel[j]-t)/radius;
+        x+=weight*points[j][0];y+=weight*points[j][1];sum+=weight;
+      }
+      if(sum>0)path.push([x/sum,y/sum]);
     }
-    if(k && depth>32) k=Math.floor(points.length/2);
-    return k ? [...simplify(points.slice(0,k+1),eps,depth+1).slice(0,-1), ...simplify(points.slice(k),eps,depth+1)]
-             : [points[0],points.at(-1)];
+    path.push(points[end]);
+    return path;
   }
 
   window.scanInk = function(source, seed=19, limit=80) {
@@ -87,28 +94,44 @@
         active[start]=0;
         const ids=[...follow(start,-1).reverse(),start,...follow(start,1)];
         if(ids.length<(coarse?12:6))continue;
-        const pts=ids.map(xy), vertices=simplify(pts,coarse?2.8:1.05);
-        let first=0;
-        for(let k=0;k<vertices.length-1;) {
-          let len=0,j=k;
-          do {
-            const a=vertices[j],b=vertices[j+1], step=Math.hypot(b[0]-a[0],b[1]-a[1]);
-            if (j>k && Math.hypot(b[0]-vertices[k][0],b[1]-vertices[k][1])<.48*(len+step)) break;
-            j++;len+=step;
-          } while(j<vertices.length-1&&j-k<3&&len<(coarse?95:32));
-          const end=pts.indexOf(vertices[j],first), seg=ids.slice(first,end+1);
-          if(len>=(coarse?11:5)) {
-            const power=clamp(seg.reduce((s,i)=>s+g[i],0)/seg.length/(coarse?90:145),0,1);
+        const pts=ids.map(xy), travel=[0], last=ids.length-1;
+        for(let i=1;i<=last;i++){
+          const [x,y]=pts[i], [u,v]=pts[i-1];
+          travel.push(travel[i-1]+Math.hypot(x-u,y-v));
+        }
+        // Break at an abrupt local turn or when the hand needs another pass.
+        // A continuous arc may turn through any total angle.
+        const passLength=coarse?240:84, shortest=coarse?11:5;
+        for(let first=0;first<last;) {
+          let end=first+1;
+          while(end<last){
+            const len=travel[end]-travel[first];
+            if(len>=passLength&&travel[last]-travel[end]>shortest)break;
+            if(len>=shortest&&end-first>=5&&end+5<=last){
+              const [x,y]=pts[end], [u,v]=pts[end-5], [a,b]=pts[end+5];
+              if((x-u)*(a-x)+(y-v)*(b-y)<.18*Math.hypot(x-u,y-v)*Math.hypot(a-x,b-y))break;
+            }
+            end++;
+          }
+          const len=travel[end]-travel[first];
+          if(len>=shortest) {
+            const seg=ids.slice(first,end+1);
+            let power=0,outer=0,continuity=0;
+            for(let i=first+1;i<=end;i++){
+              const a=ids[i-1],b=ids[i],ds=travel[i]-travel[i-1];
+              power+=ds*clamp((g[a]+g[b])/(coarse?180:290),0,1);
+              outer+=ds*(sil[a]+sil[b])*.5;
+              // Discount jumps and conflicting normals, ignoring small rotations.
+              continuity+=Math.min(ds,Math.SQRT2)*clamp((dx[a]*dx[b]+dy[a]*dy[b])/.8,0,1);
+            }
+            power/=len;outer/=len;continuity/=len;
             const level=coarse&&len>=26 ? 0 : len>=15 ? 1 : 2;
             const role=['循大轮廓转折','顺明暗交界勾线','提锋补小转折'][level];
-            const outer=seg.reduce((sum,i)=>sum+sil[i],0)/seg.length;
-            const reach=Math.hypot(vertices[j][0]-vertices[k][0],vertices[j][1]-vertices[k][1])/len;
-            const score=Math.pow(len,.77)*(.21+power)*(coarse?1.24:1)*(1+1.55*outer)*(.1+reach**1.8);
-            const span=Math.max(...vertices.slice(k,j).map(([x,y],t)=>Math.hypot(x-vertices[k+t+1][0],y-vertices[k+t+1][1])));
-            add(vertices.slice(k,j+1),seg,level,level===0?'bone':level===1?'beam':'fine',
-                [1.19,.92,.66][level]*(.85+.5*power),.29+.64*power,role,score*(level===0?Math.min(1,span/55):1));
+            const score=Math.pow(len,.77)*(.21+power)*(coarse?1.24:1)*(1+2.35*Math.sqrt(outer))*(.34+.66*continuity);
+            add(cues(pts,travel,first,end,coarse?13:6),seg,level,level===0?'bone':level===1?'beam':'fine',
+                [1.19,.92,.66][level]*(.85+.5*power),.29+.64*power,role,score);
           }
-          k=j;first=end;
+          first=end;
         }
       }
       if (!coarse)continue;
@@ -258,8 +281,6 @@ window.scanFixture = function() {
 // Evaluate the real bristle footprint on a small proof. Geometry and order stay fixed.
 // Only compare alternatives against the ink already present at this step.
 function fitInk(strokes,seed,w,h,gray){
- const canvas=surf(w,h),c=canvas.getContext('2d',{willReadFrequently:true});
- c.imageSmoothingQuality='medium';
  const previous=new Float32Array(w*h);
  const target=Float32Array.from(gray,v=>sat((222-v)/230));
  // On the outline look for a ridge of contrast, not for a large area of darkness.
@@ -268,35 +289,45 @@ function fitInk(strokes,seed,w,h,gray){
    const j=y*w+x,g=Math.hypot(gray[j+1]-gray[j-1],gray[j+w]-gray[j-w]);
    contour[j]=.065+.46*sat(g/158)+.04*target[j]
  }
+ // A contour is useful across a small neighbourhood. Give it equal
+ // credit on either side of a ridge instead of chasing the exact pixel.
+ const support=contour.slice();
+ for(let j=0;j<contour.length;j++){
+   if(contour[j]<.18)continue;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+     const x=j%w+dx,y=Math.floor(j/w)+dy;
+     if(x>=0&&y>=0&&x<w&&y<h&&dx*dx+dy*dy<=5)
+       support[y*w+x]=Math.max(support[y*w+x],contour[j])
+   }
+ }
  const out=[];
  for(let i=0;i<strokes.length;i++){
    const pen=strokes[i],pts=pen.path.map(([u,v])=>[u*w,v*h]);
    const broad=pen.kind==='wash'||pen.kind==='dry';
    const alternate={bone:'beam',beam:'bone',fine:'bone',dry:'wash',wash:'dry'}[pen.kind];
    const bounds=pts.reduce(([l,t,r,b],[x,y])=>[Math.min(l,x),Math.min(t,y),Math.max(r,x),Math.max(b,y)],[w,h,0,0]);
-   const pad=Math.ceil(pen.width*320*2+2);
+   const pad=Math.ceil(pen.width*320*2+8);
    const x=Math.max(0,Math.floor(bounds[0])-pad),y=Math.max(0,Math.floor(bounds[1])-pad);
    const W=Math.min(w,Math.ceil(bounds[2])+pad)-x,H=Math.min(h,Math.ceil(bounds[3])+pad)-y;
    let best=null;
    for(const [k,width,opacity] of [[pen.kind,1,1],[pen.kind,.75,.89],[pen.kind,1.35,1.19],[alternate,1.07,1.1]]){
      const variant={...pen,kind:k,width:pen.width*width,opacity:sat(pen.opacity*opacity)};
-     c.clearRect(0,0,w,h);
-     stroke(c,inkTexture(i+seed,k,i<10),pts,variant.width*320*(broad?1.64:2.32),variant.opacity);
-     const alpha=c.getImageData(x,y,W,H).data;
+     const draft=paperPen(variant,i,seed,w,h);
+     const alpha=Nib.print(draft.opacity,Nib.deposit(draft),W,H,1,1,x,y);
      let delta=0;
      for(let v=0;v<H;v++)for(let u=0;u<W;u++){
-       const coverage=alpha[4*(v*W+u)+3]/255;
+       const coverage=alpha[v*W+u]/255;
        if(!coverage)continue;
        const j=(y+v)*w+x+u,old=previous[j],amount=coverage*(1-old);
        // A light support along a structural line is permitted even on a pale wall.
-       const goal=broad?.62*target[j]:contour[j];
+       const goal=broad?.62*target[j]:support[j];
        delta+=amount*(2*(goal-old)-amount);
      }
      if(!best||delta>best.delta)best={variant,alpha,delta};
    }
    for(let v=0;v<H;v++)for(let u=0;u<W;u++){
      const j=(y+v)*w+x+u;
-     previous[j]+=best.alpha[4*(v*W+u)+3]/255*(1-previous[j])
+     previous[j]+=best.alpha[v*W+u]/255*(1-previous[j])
    }
    out.push(best.variant)
  }

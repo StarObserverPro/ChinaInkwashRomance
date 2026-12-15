@@ -1,3 +1,22 @@
+// Work in one virtual sheet at a fixed resolution. The viewport changes
+// only the scale of the resulting ink, never the duration of a command.
+function paperPen(p,i,seed,w,h){
+  const kind=p.kind, broad=kind==='dry'||kind==='wash';
+  const width=p.width*320*(broad?1.64:2.32);
+  const path=p.path.map(([x,y])=>[x*w,y*h]);
+  const gesture=p.gesture??{head:broad?'press':'round',tail:kind==='dry'?'split':'tip',
+    side:broad?.55:.18,dry:({wash:.04,dry:.66,beam:.3,bone:.16,fine:.12})[kind],peak:.42,belly:broad?.33:.2};
+  return {path,kind,width,key:i+seed,opacity:p.opacity,gesture}
+}
+const paperCache=new WeakMap();
+function layPaper(c,p,i,seed,w,h,progress){
+  let m=paperCache.get(p);
+  if(!m){
+    const q={...paperPen(p,i,seed,w,h),take:1};
+    m={q,trace:Nib.deposit(q)};paperCache.set(p,m)
+  }
+  Nib.paint(c,m.q,m.trace,4,progress)
+}
 // Choose gestures on the existing proof in drawing order. Only earlier marks
 // may affect a choice, so a longer budget cannot rewrite the first ten marks.
 function dressPaper(scan,seed=19,sourceWidth=1,sourceHeight=1){
@@ -63,13 +82,14 @@ function dressPaper(scan,seed=19,sourceWidth=1,sourceHeight=1){
     }
     let best=Infinity;
     for(const {g,loss} of candidates.sort((a,b)=>a.estimate-b.estimate).slice(0,2)){
-      const {widths,N}=Nib.deposit({kind:p.kind,key:i+seed,gesture:g},true);
+      const {widths,N}=Nib.deposit({path,width,kind:p.kind,key:i+seed,gesture:g});
+      const windowSize=Math.max(1,Math.ceil(N*.06));
       const endWidth=offset=>{
         let sum=0;
-        for(let j=0;j<8;j++)sum+=widths[offset+j];
-        return sum/(8*.686);
+        for(let j=0;j<windowSize;j++)sum+=widths[offset+j];
+        return sum/(windowSize*.686);
       };
-      const score=loss+2*((head-endWidth(0))**2+(tail-endWidth(N-8))**2);
+      const score=loss+2*((head-endWidth(0))**2+(tail-endWidth(N-windowSize))**2);
       if(score<best){best=score;p.gesture=g}
     }
     earlier.push(...segments);

@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>水墨江山 · 一笔与一境</title>
+<title>水墨江山 · 落笔</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#293532;background:#f8f5eb;font:15px/1.45 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;--red:#a73824;--paper:#f8f5eb}button,label{font:inherit;cursor:pointer;color:inherit;white-space:nowrap}button{background:none;border:0;padding:8px 13px;border-radius:5px}button:hover,label:hover{background:#38473b0c}button.active{color:var(--red);background:#b8624210}button:disabled{opacity:.35;cursor:auto}button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid #923720}header,footer,nav,.row,.tools,.modes{display:flex;align-items:center}header{position:fixed;top:0;left:0;width:100%;justify-content:space-between;padding:20px 3%;z-index:2;gap:10px;background:linear-gradient(var(--paper),transparent)}.brand{display:flex;gap:13px;align-items:center;white-space:nowrap}b,h1,.seal,#num{font-family:STKaiti,KaiTi,'Noto Serif CJK SC',serif}b{font-size:23px;letter-spacing:5px}.seal{font-weight:bold;line-height:1.06;border-radius:4px;background:#ad3f29;color:#fff7df;padding:4px;letter-spacing:1px;transform:rotate(-3deg);box-shadow:inset 0 0 0 2px #a6432a,inset 0 0 0 3px #f4d6af;font-size:12px}nav{gap:10px;font-weight:500}nav button{font-size:16px;padding:9px 15px}.tools{gap:2px}#sheet{width:100vw;height:100dvh;display:block;touch-action:none;cursor:grab}#sheet:active{cursor:grabbing}#marks{position:absolute;right:3%;top:12%;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:14px}#marks button,#marks label{background:#f8f5ebbf;padding:8px 12px;border-radius:4px}#marks button.active{color:#fff5e4;background:#394841}#file{position:absolute;opacity:0;width:1px;height:1px}.row{gap:9px}.row.main{gap:14px}.row.sub{justify-content:space-between;font-size:13px;color:#62685b;min-height:26px}footer{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(820px,95%);flex-direction:column;align-items:stretch;padding:13px 23px 9px;gap:8px;border-radius:12px;background:#fbf9f0ed;box-shadow:0 5px 35px #43382413;backdrop-filter:blur(10px)}#play{background:var(--red);color:#fff6ed;padding:10px 17px}#num{font-size:26px;min-width:2.25em;font-variant-numeric:tabular-nums}#num small{font-size:14px}input[type=range]{accent-color:#a53a25;min-width:30px;flex:1;cursor:pointer}.modes button{padding:7px 10px;color:#575e55}.modes button.active{color:var(--red)}#tip{font-size:12px;letter-spacing:1px}#detail{position:fixed;top:12%;left:3%;max-width:calc(100vw - 160px);width:370px;padding:15px;background:#fbfaf0e8;box-shadow:0 5px 30px #382b1d0e;pointer-events:none;border-radius:6px}#detail canvas{width:100%;display:block;margin:6px 0 8px}#detail strong{letter-spacing:2px}#detail #sample{cursor:crosshair;pointer-events:auto;touch-action:none}#detail small{display:block}#detail #lens{margin:0 0 6px}#detail small{color:#585e55}#details{overflow:auto;width:min(530px,90vw);max-height:85dvh;background:var(--paper);border:0;padding:26px;color:#293532;line-height:1.85;border-radius:9px}#details::backdrop{background:#1d2a2766}h1{font-size:23px;letter-spacing:4px;margin:0}#details button{float:right}#details a{color:#943121}#details p{margin:16px 0}#details small{color:#757368}#readout{min-width:0;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#take{font-size:13px;color:#706954}
 [hidden]{display:none!important}
@@ -40,7 +40,7 @@ body.work #sheet{touch-action:pan-y;cursor:default}
  body.work header{position:relative}body.work #sheet{width:100%;height:min(63.16vw,56dvh);position:relative}
  #studio{position:relative;transform:none;margin:0 auto 18px;width:min(95%,560px);padding:15px;max-height:none;right:auto;top:auto}
  #studio p{margin-bottom:10px}#studio h1{margin-top:10px}#studio button{padding:7px;font-size:14px}
- #studio #brushView{max-height:60px}#studio .choices{gap:4px}
+ #studio #brushView{max-height:82px}#studio .choices{gap:4px}
  body.work{display:flex;flex-direction:column}body.work header{order:-1}
 }
 @media(max-width:365px){nav button{padding:5px 3px;font-size:13px}#studio button{padding:6px 4px;font-size:13px}}
@@ -57,12 +57,13 @@ body.work #sheet{touch-action:pan-y;cursor:default}
  <section id="studyBox">
   <div class="choices lessonMenu"><button data-case="0">兰叶</button><button data-case="1">墨竹</button><button data-case="2">折带</button><button data-case="3">斧劈</button><button data-case="4">门框</button></div>
   <h1 id="question"></h1><p id="task"></p>
-  <div class="choices" id="versions"><button data-option="0">合看三项</button><button data-option="1">只看形</button><button data-option="2">拉直</button><button data-option="3">换收笔</button></div>
-  <canvas id="brushView" width="720" height="120"></canvas>
+  <div class="choices" id="versions"><button data-option="0">合看三项</button><button data-option="1">只看形</button><button data-option="2">仅取两端</button><button data-option="3">换收笔</button></div>
+  <canvas id="brushView" width="720" height="150" title="这一笔的完整墨迹"></canvas>
   <div id="cap" class="pair"></div>
   <div id="rates"></div>
   <label class="pair"><span id="moveName">挪动邻笔</span><input id="shift" type="range" min="-100" max="100" value="0" step="5"></label>
-  <div class="choices"><button class="mainBtn" id="redo">重放一笔</button><button id="before">只看前笔</button><button id="guide">看取形</button></div>
+  <div class="choices"><button class="mainBtn" id="again">同势再写</button><button id="redo">重放此笔</button><button id="solo">单看此笔</button></div>
+  <div class="choices"><button id="before">只看前笔</button><button id="guide">看取形</button><button id="initial">回到第一笔</button></div>
   <small id="book"></small>
  </section>
  <section id="scaleBox">
@@ -79,7 +80,8 @@ body.work #sheet{touch-action:pan-y;cursor:default}
  </section>
 </section>
 <dialog id="details"><button onclick="this.parentNode.close()">关闭</button><h1>一笔与一境</h1>
-<p><strong>试一笔</strong>　选定一处，程序用同一组笔毫试 96 种走法。分数只比较这道题的形、邻笔和起收，满分各 100。看图时可以先点「只看前笔」，再挪动相邻一笔。点「只看形」从同一批候选里只按形体选。另两项把选中的笔路拉直，或只改收锋。看取形时，朱圈是要交代的位置，「兰叶」的青线是前两叶之间的空隙。</p>
+<p><strong>试一笔</strong>　用 96 次试写选出走向、提按和转腕。正式落纸只写一次，笔毫受力弯曲，散开或收拢，墨迹写到哪里就留在哪里。点「同势再写」，保留同一套动作指令，改变手上使力和毫束状态。点「重放此笔」可重看这一遍。「单看此笔」把实际墨迹等比放大。</p>
+<p><strong>怎样看得失</strong>　右侧显示落纸后的形、邻笔与起收，各项满分 100。挪动邻笔后重新选动作。「只看形」忽略邻笔和起收来选。「仅取两端」省去中间的转势。「换收笔」只换末段的提收。朱圈标出想交代的区域，兰叶的青线标出叶间空隙。</p>
 <p><strong>看尺度</strong>　把画幅设在 16.7 到 33.3 厘米之间，再点小屋或岸石。它们共用细笔下限，注目处先分配细节。点「保留所有笔」比较同样大小下的墨迹。此处移动远近只改变两处主体的投影尺度。</p>
 <p><strong>① 从一张图落笔</strong>　选「纸上取形」，先用八笔，再推到六十四笔。点「对照原图」看它先认出了哪些边。也可以读入自己的照片，图像只在这台设备里处理。程序从粗细两层轮廓和暗部走向中试选相邻两笔，逐轮扣除已经交代过的地方。打开「试墨择笔」后，同一条路会试画四次，勾线时对比局部反差，铺染时对比暗部浓淡，选一笔再往下画。关闭就能比较原笔宽。它遇到树影也可能错认成屋檐。</p>
 <p><strong>② 绕着墨线走</strong>　选「方体」或「山居」，拖动旋转，滚轮或双指缩放。打开「追一笔」，左上显示完整的原笔，在原笔上点选某处，朱点会跟着这处墨迹移动。下方放大这一小段，其他笔迹减淡。注意过了墙角以后，哪段先消失。按复位回到最初视角。这里用预设的空间结构，读入照片不会变成三维模型。</p>
@@ -91,6 +93,7 @@ body.work #sheet{touch-action:pan-y;cursor:default}
 <script src="world.js"></script>
 <script src="scenery.js"></script>
 <script src="view.js"></script>
+<script src="hand.js"></script>
 <script src="nib.js"></script>
 <script src="lessons.js"></script>
 <script src="choose.js"></script>

@@ -6,8 +6,8 @@ const Studio=(()=>{
    'https://m.qplll.net/File/Course/QP_COURSE_PDF/%E4%B8%AD%E5%9B%BD%E5%B1%B1%E6%B0%B4%E7%94%BB%E6%B3%95%E5%9F%BA%E7%A1%80.pdf#page=21',
    'https://m.qplll.net/File/Course/QP_COURSE_PDF/%E4%B8%AD%E5%9B%BD%E5%B1%B1%E6%B0%B4%E7%94%BB%E6%B3%95%E5%9F%BA%E7%A1%80.pdf#page=43'
  ];
- const settings={lesson:0,move:0,choice:0,before:false,guide:false,focus:'house',width:250,dist:.95,adapt:true};
- let lesson,study,house,rocks,base,scaleResult,action=0,progress=1;
+ const settings={solo:false,lesson:2,move:0,choice:0,before:false,guide:false,focus:'house',width:250,dist:.95,adapt:true};
+ let lesson,study,written,take=1,house,rocks,base,scaleResult,action=0,progress=1;
  const stash=new WeakMap(),bankMarks=new Map();
  let drawBounds;
  function exportPicture(){
@@ -20,14 +20,14 @@ const Studio=(()=>{
    const selected=yes(b);b.classList.toggle('active',selected);b.setAttribute('aria-pressed',selected)
  });
  function reset(){
-   Object.assign(settings,{move:0,choice:0,before:false,guide:false,focus:'house',width:250,dist:.95,adapt:true})
+   Object.assign(settings,{solo:false,move:0,choice:0,before:false,guide:false,focus:'house',width:250,dist:.95,adapt:true})
  }
  function bind(){
    each('[data-case]',el=>el.onclick=()=>{
      Object.assign(settings,{lesson:+el.dataset.case,move:0,before:false,choice:0});load();paint()
    });
    each('[data-option]',el=>el.onclick=()=>{
-     settings.choice=+el.dataset.option;settings.before=false;stop();showStudy();paint()
+     settings.choice=+el.dataset.option;settings.before=false;stop();realize();showStudy();paint()
    });
    let timer=0;
    function move(){
@@ -37,15 +37,18 @@ const Studio=(()=>{
    }
    $('shift').oninput=()=>{clearTimeout(timer);timer=setTimeout(move,90)};
    $('shift').onchange=move;
-   $('guide').onclick=()=>{settings.guide=!settings.guide;showStudy();paint()};
-   $('before').onclick=()=>{stop();settings.before=!settings.before;showStudy();paint()};
+   $('guide').onclick=()=>{settings.solo=false;settings.guide=!settings.guide;showStudy();paint()};
+   $('before').onclick=()=>{stop();settings.solo=false;settings.before=!settings.before;showStudy();paint()};
+   $('solo').onclick=()=>{stop();settings.before=false;settings.solo=!settings.solo;settings.guide=false;showStudy();paint()};
+   $('initial').onclick=()=>{stop();settings.before=false;take=1;realize();showStudy();paint()};
+   $('again').onclick=()=>{take++;realize();$('redo').click()};
    $('redo').onclick=()=>{
      stop();settings.before=false;showStudy();
      const start=performance.now(),token=action;
      function play(t){
        if(token!==action||app.type!=='study')return;
-       const a=sat((t-start)/1550);
-       progress=a*a*(3-2*a);paint();
+       const a=sat((t-start)/1850);
+       progress=a;paint();
        if(a<1)requestAnimationFrame(play)
      }
      requestAnimationFrame(play)
@@ -65,15 +68,17 @@ const Studio=(()=>{
    if(flat){
      lesson=Lessons.sheet(settings.lesson,settings.move);
      study=Choose.choices(lesson,app.seed);
-     base=null;showStudy()
+     take=1;realize();base=null;showStudy()
    }else{
      house=dressModel(model('house',app.seed),app.seed);
      const t=Lessons.sheet(3,0);
-     rocks=[...t.layers,Choose.choices(t,app.seed).winner.p]
+     rocks=[...t.layers,Choose.choices(t,app.seed).execute(0,1).p]
    }
  }
+ function realize(){written=study.execute(settings.choice,take)}
  function showStudy(){
-   const q=study.options[settings.choice],p=q.p,g=p.gesture;
+   const q=written,p=q.p,g=p.gesture;
+   on('#solo',()=>settings.solo);$('initial').disabled=take===1;
    on('[data-case]',b=>+b.dataset.case===lesson.index);
    on('[data-option]',b=>+b.dataset.option===settings.choice);
    on('#guide',()=>settings.guide);on('#before',()=>settings.before);
@@ -81,27 +86,21 @@ const Studio=(()=>{
    $('moveName').textContent=lesson.move;$('shift').value=100*settings.move;
    $('task').textContent=lesson.prompt;
    const c=$('brushView').getContext('2d');
-   c.clearRect(0,0,720,120);
-   c.drawImage(Nib.texture(p),6,1,708,118);
-   $('cap').innerHTML='<span>'+Choose.capText[g.head]+'入</span><span>'+brushNames[p.kind]+'</span><span>'+Choose.capText[g.tail]+'收</span>';
+   c.clearRect(0,0,720,150);
+   const ink=trace(p),[x,y,w,h]=Nib.bounds(ink),k=Math.min(710/w,145/h);
+   c.save();c.translate(360,75);c.scale(k,k);c.translate(-x-w/2,-y-h/2);
+   paintMark(c,p);c.restore();
+   $('cap').innerHTML='<span>'+Choose.capText[g.head]+'入</span><span>'+(g.dry>.4&&Math.abs(g.side)>.45?'侧锋枯擦':brushNames[p.kind])+'</span><span>'+Choose.capText[g.tail]+'收</span>';
    $('rates').innerHTML=[['取形',lesson.geom,q.shape],['邻笔',lesson.near,q.relation],['起收',lesson.cap,q.form]].map(
      ([label,hint,v])=>'<div class="pair"><strong>'+label+'</strong><span>'+hint+'</span><em>'+Math.round(100*v)+'</em></div>').join('');
-   $('book').innerHTML='96 次试笔 · <a target="_blank" rel="noopener" href="'+source[lesson.ref]+'">'+lesson.source+'</a>　分数仅供同题比较。'
+   $('book').innerHTML='第 '+take+' 遍　·　<a target="_blank" rel="noopener" href="'+source[lesson.ref]+'">'+lesson.source+'</a>　分数记录这一遍的墨迹。'
+ }
+ function trace(p){
+   if(!stash.has(p))stash.set(p,Nib.deposit(p));
+   return stash.get(p)
  }
  function paintMark(c,p,done=1){
-   let m=stash.get(p);
-   if(!m){
-     const bounds=p.path.reduce(([l,t,r,b],[x,y])=>[Math.min(l,x),Math.min(t,y),Math.max(r,x),Math.max(b,y)],[Infinity,Infinity,-Infinity,-Infinity]);
-     const pad=p.width+2,x=Math.floor(bounds[0]-pad),y=Math.floor(bounds[1]-pad);
-     const W=2*Math.ceil(bounds[2]+pad-x),H=2*Math.ceil(bounds[3]+pad-y);
-     const path=p.path.map(pt=>sub(pt,[x,y]));
-     m={tex:Nib.deposit(p,false,Math.max(W,H)<480),x,y,W,H,local:{...p,path}};
-     stash.set(p,m)
-   }
-   const {x,y,W,H,local,tex}=m;
-   const raster=()=>Nib.imageOf(Nib.print(local,tex,W,H,2,done),W,H,1,p.kind==='wash');
-   if(done===1&&!m.img)m.img=raster();
-   c.drawImage(done===1?m.img:raster(),x,y,W/2,H/2)
+   Nib.paint(c,p,trace(p),2,done)
  }
  function chops(c,chars,x,y){
    c.save();c.fillStyle='#344339';c.textAlign='center';
@@ -111,13 +110,19 @@ const Studio=(()=>{
    c.translate(x,top);c.rotate(-.048);c.fillStyle='#a13d25';c.fillRect(-9,0,18,20);c.font='bold 13px "Noto Serif CJK SC",serif';c.fillStyle=baseColor;c.fillText('墨',0,15);c.restore()
  }
  function drawStudy(c){
+   if(settings.solo){
+     const p=written.p,[x,y,w,h]=Nib.bounds(trace(p)),k=Math.min(690/w,407/h);
+     c.save();c.translate(380,240);c.scale(k,k);c.translate(-x-w/2,-y-h/2);
+     Nib.paint(c,p,trace(p),Math.min(6,Math.max(2,k*1.5)),progress);
+     c.restore();return
+   }
    if(!base){
      base=surf(1520,960);
      const b=base.getContext('2d');b.scale(2,2);
      for(const p of lesson.layers)paintMark(b,p)
    }
    c.drawImage(base,0,0,760,480);
-   if(!settings.before)paintMark(c,study.options[settings.choice].p,progress);
+   if(!settings.before)paintMark(c,written.p,progress);
    if(settings.guide){
      c.save();c.lineWidth=1.6;c.strokeStyle='#a4361d';c.setLineDash([5,3]);
      for(const [x,y] of lesson.anchors){c.beginPath();c.arc(x,y,10,0,2*PI);c.stroke()}
@@ -189,11 +194,12 @@ const Studio=(()=>{
    c.restore()
  }
  function record(){
-   const a={version:3,scene:app.type,seed:app.seed};
+   const a={version:4,scene:app.type,seed:app.seed};
    if(app.type==='scale')return {...a,...scaleResult};
    return {...a,topic:lesson.topic,shift:settings.move,view:settings.choice,
      source:source[lesson.ref],gate:study.gate,anchors:lesson.anchors,prior:lesson.layers,
-     strokes:settings.before?[]:[study.options[settings.choice].p],variants:study.options,trials:study.pool}
+     take,solo:settings.solo,strokes:settings.before?[]:[written.p],written,
+     command:Hand.plan(written.p),variants:study.options,trials:study.pool}
  }
  return {active,load,bind,paint:drawFrame,record,reset,exportPicture,get paperMM(){return settings.width}}
 })();

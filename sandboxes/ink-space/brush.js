@@ -72,7 +72,7 @@ function stroke(c,tex,path,width,opacity,progress=1){
     let [wx,wy]=typeof width==='number'?[-dy*width,dx*width]:width;
     let frac=sat((progress-start)/(end-start)),overlap=i===path.length-1||frac<1?0:Math.min(feather,L*.007);
     c.save();c.transform(dx,dy,wx,wy,p[0],p[1]);
-    c.drawImage(tex,tex.width*start,0,tex.width*(end-start)*frac,tex.height,0,-.5,L*frac+overlap,1);c.restore();
+    c.drawImage(tex,tex.width*start,0,tex.width*(end-start)*frac,tex.height,0,-.5*(tex.penSpan||1),L*frac+overlap,tex.penSpan||1);c.restore();
   }
   c.restore()
 }
@@ -84,7 +84,7 @@ function paperTexture(){
  p.putImageData(im,0,0);
  for(let i=0;i<10000;i++){
   let x=r()*700,y=r()*700,a=r()*PI,L=1+r()**4*15;
-  p.strokeStyle=r()>.5?'rgba(106,85,56,.055)':'rgba(255,255,255,.35)';p.lineWidth=r()*.6+.24;p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+L*.4*cos(a+.3),y+L*.45*sin(a+.3),x+L*cos(a),y+L*sin(a));p.stroke()
+  p.strokeStyle=r()>.5?'rgba(106,85,56,.028)':'rgba(255,255,255,.089)';p.lineWidth=r()*.6+.24;p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+L*.4*cos(a+.3),y+L*.45*sin(a+.3),x+L*cos(a),y+L*sin(a));p.stroke()
  }
  return t
 }

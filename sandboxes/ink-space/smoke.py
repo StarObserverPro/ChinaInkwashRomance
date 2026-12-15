@@ -40,6 +40,31 @@ def check_studio(page):
       }
       return out
     }""")
+    # Re-seating the brush must not change a single command, or reselect
+    # a better-fitting trial. A replay recovers the same paper bit for bit.
+    freehand = page.evaluate("""()=>{
+      const p=scoreSheet().strokes[0],a=Hand.plan(p);
+      if ('path' in a || 'anchors' in a) throw Error('subject leaked into execution');
+      const ink=Hand.write(a,1),replay=Hand.write(a,1),next=Hand.write(a,2);
+      const print=(m,t=1)=>Nib.print(p.opacity,m,760,480,1,t);
+      const copy=print(replay),full=print(ink),prior=print(ink,.55),second=print(next);
+      if(full.some((v,i)=>v!==copy[i]||v<prior[i]))throw Error('lost deposited ink');
+      if(!prior.some(x=>x)||!prior.some((v,i)=>v!==full[i]))throw Error('time prefix');
+      const changed=full.reduce((n,x,i)=>n+(Math.abs(x-second[i])>12),0);
+      const prefix=Math.floor(.55*ink.N),other=structuredClone(a);
+      for(const d of other.drive.slice(prefix)){d.dx*=-1;d.dy*=.1;d.pressure*=.4}
+      const edit=Hand.write(other,1);
+      if(JSON.stringify(ink.steps.slice(0,prefix))!==JSON.stringify(edit.steps.slice(0,prefix)))
+        throw Error('future command altered dried ink');
+      $('solo').click();$('again').click();
+      const q=scoreSheet();
+      if(q.take!==2||!q.solo||JSON.stringify(q.command)!==JSON.stringify(a)||changed<100)
+        throw Error('repeat changed plan or produced no different impression');
+      $('initial').click();$('solo').click();
+      if(JSON.stringify(p)!==JSON.stringify(scoreSheet().strokes[0]))throw Error('take reset');
+      return {steps:ink.N,changed}
+    }""")
+    print(dict(freehand=freehand))
     page.locator('#before').click()
     assert page.evaluate("scoreSheet().strokes.length")==0
     page.locator('[data-option="3"]').click()

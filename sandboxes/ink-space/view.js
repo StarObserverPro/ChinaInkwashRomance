@@ -88,6 +88,32 @@ function observe(m,theta,elev){
 function polygon(c,pts){
  c.beginPath();for(let i=0;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath()
 }
+// A jamb and both corners are a single impression on the wall plane.
+// Project that sheet as a whole, including the parts that missed the guides.
+const wallPrints=new Map();
+function wallInk(c,project,p,runs,opacity,t){
+ const origin=p.path[0],basis=p.f.n[0]?[0,0,1]:[1,0,0],down=[0,-1,0];
+ const scale=102;
+ const key=p.key+'|'+p.width+'|'+JSON.stringify(p.gesture);
+ let m=wallPrints.get(key);
+ if(!m){
+   const path=p.path.map(v=>[dot(sub(v,origin),basis)*scale,(origin[1]-v[1])*scale]);
+   const q={...p,path,width:p.width*scale,opacity:1,take:1};
+   m={q,trace:Nib.deposit(q)};
+   if(wallPrints.size>80)wallPrints.delete(wallPrints.keys().next().value);
+   wallPrints.set(key,m)
+ }
+ const a=project(origin),x=project(basis),y=project(down);
+ c.transform(x[0]/scale,x[1]/scale,y[0]/scale,y[1]/scale,a[0],a[1]);
+ c.globalAlpha=opacity;
+ let trace=m.trace;
+ if(runs.length!==1||runs[0][0][2]>1e-5||runs[0].at(-1)[2]<.99999){
+   // Hide the contacts of occluded intervals without resetting the fibres.
+   const steps=trace.steps.map(s=>runs.some(r=>r[0][2]<=s.u&&r.at(-1)[2]>=s.u)?s:{...s,segments:[]});
+   trace={...trace,steps,image:null}
+ }
+ Nib.paint(c,m.q,trace,2,t)
+}
 function renderWorld(c,v,S,ox,oy,budget,track,plain){
  c.save();c.translate(ox,oy);c.scale(S,S);
  if(!plain){
@@ -100,10 +126,15 @@ function renderWorld(c,v,S,ox,oy,budget,track,plain){
  // Pale masses go behind the contour regardless of the order in which the user reveals them.
  const queue=chosen.map((s,i)=>[s,sat(budget-i)]).sort((a,b)=>+(b[0].p.kind==='wash')-+(a[0].p.kind==='wash'));
  for(const [{p,opacity,runs,width,faceClip,seen},t] of queue){
-   const tex=p.gesture?Nib.texture(p):inkTexture(p.key,p.kind,p.level===0||p.length>3.8);
    c.save();if(faceClip){polygon(c,faceClip);c.clip()}
-   for(let run of runs)stroke(c,tex,run,width,opacity*(track&&p.id!==target?.24:1),t);
-   if(p.id===target)detail={p,runs,tex,t,seen,width,opacity};
+   const alpha=opacity*(track&&p.id!==target?.24:1);
+   if(p.gesture?.turns.length&&p.f&&!p.f.grid&&!p.v&&p.f.n[1]===0){
+     wallInk(c,v.project,p,runs,alpha,t)
+   }else{
+     const tex=p.gesture?Nib.texture(p):inkTexture(p.key,p.kind,p.level===0||p.length>3.8);
+     for(const run of runs)stroke(c,tex,run,width,alpha,t);
+     if(p.id===target)detail={p,runs,tex,t,seen,width,opacity};
+   }
    c.restore()
  }
  c.restore();

@@ -93,11 +93,13 @@ function paintFlat(c,n){
    c.drawImage(ref,left-rw/2,up-rh/2,rw,rh);
  }
  let chosen=((app.proof&&scan.proof)||scan.strokes).slice(0,Math.ceil(n));
- chosen.forEach((p,i)=>{
-   let pts=p.path.map(([u,v])=>[cx+(u-.5)*rw,cy+(v-.5)*rh]);
-   const broad=['dry','wash'].includes(p.kind);
-   stroke(c,p.gesture?Nib.texture({...p,key:i+app.seed}):inkTexture(i+app.seed,p.kind,i<10),pts,Math.max(1,p.width*Math.max(rw,rh)*(broad?1.64:2.32)),p.opacity,sat(n-i))
- });
+ const scale=320/Math.max(ref.width,ref.height);
+ const W=Math.round(ref.width*scale),H=Math.round(ref.height*scale);
+ if(W&&H){
+   c.save();c.translate(cx-rw/2,cy-rh/2);c.scale(rw/W,rh/H);
+   chosen.forEach((p,i)=>layPaper(c,p,i,app.seed,W,H,sat(n-i)));
+   c.restore()
+ }
  report(scan.strokes.length,chosen.length?scan.examined+' 条候选  ·  '+(app.proof?'每笔试墨四次':'按原笔宽落墨'):'未找到可画的结构，请换一张图',chosen.at(-1)?.role||'')
 }
 function liveView(){
