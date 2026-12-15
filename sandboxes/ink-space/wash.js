@@ -195,6 +195,11 @@ const Wash=(()=>{
        const dy=(rand()-.5)*.29+(read(permeability,u,v)-.75)*1.32;
        const loose=read(ink,u+dx,v+dy);
        const deep=1-Math.exp(-(fixed[i]+loose*(1+.19*grit)));
+       // A moving plate carries ink coverage only. Paper stays with the viewer.
+       if(mode==='plate'){
+         pix.data[j]=14;pix.data[j+1]=23;pix.data[j+2]=23;
+         pix.data[j+3]=255*deep;continue
+       }
        pix.data[j]=249-235*deep+grit*5;
        pix.data[j+1]=246-223*deep+grit*5;
        pix.data[j+2]=235-212*deep+grit*5;

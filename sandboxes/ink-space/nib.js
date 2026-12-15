@@ -2,11 +2,9 @@
 // planning points. Replaying a time prefix leaves the earlier deposits intact.
 const Nib=(()=>{
  const deposit=p=>Hand.write(Hand.plan(p),p.take||0);
- function print(opacity,trace,W,H,scale,progress=1,x0=0,y0=0){
-   const a=new Uint8ClampedArray(W*H);
-   const {dry,wash,N,steps}=trace;
-   const end=Math.min(N,Math.floor(N*progress));
-   for(let i=0;i<end;i++)for(const s of steps[i].segments){
+ function imprint(a,trace,W,H,scale,x0,y0,start,end){
+   const {wash,steps}=trace;
+   for(let i=start;i<end;i++)for(const s of steps[i].segments){
      const x=(s.x0-x0)*scale,y=(s.y0-y0)*scale,dx=(s.x-s.x0)*scale,dy=(s.y-s.y0)*scale;
      const d2=dx*dx+dy*dy||1;
      const R=s.rad*scale;
@@ -25,6 +23,8 @@ const Nib=(()=>{
        a[pixel]=255*(Math.max(prev,layer)+(R<.55?.72:.16)*Math.min(prev,layer)*(1-Math.max(prev,layer)));
      }
    }
+ }
+ function grain(a,opacity,{dry,wash},W,scale,x0,y0){
    const ox=Math.round(x0*scale),oy=Math.round(y0*scale);
    for(let i=0;i<a.length;i++)if(a[i]){
      let h=Math.imul((i%W)+ox,374761393)+Math.imul(Math.floor(i/W)+oy,668265263);
@@ -33,6 +33,19 @@ const Nib=(()=>{
      a[i]=255*opacity*sat(f+(h-.5)*(.064+dry*(.82-.66*f))*(wash?.42:1)*sat(f*5))
    }
    return a
+ }
+ function print(opacity,trace,W,H,scale,progress=1,x0=0,y0=0){
+   const a=new Uint8ClampedArray(W*H);
+   imprint(a,trace,W,H,scale,x0,y0,0,Math.min(trace.N,Math.floor(trace.N*progress)));
+   return grain(a,opacity,trace,W,scale,x0,y0)
+ }
+ // Keep a running, untextured footprint. Each tuft is deposited once.
+ function sequence(opacity,trace,W,H,scale,x0,y0,n){
+   const a=new Uint8ClampedArray(W*H);
+   return Array.from({length:n},(_,i)=>{
+     imprint(a,trace,W,H,scale,x0,y0,Math.floor(trace.N*i/n),Math.floor(trace.N*(i+1)/n));
+     return imageOf(grain(a.slice(),opacity,trace,W,scale,x0,y0),W,H)
+   })
  }
  // The spatial viewer transports a cached print. Turns on the study sheet
  // and scanned images use direct paper contact, without a UV strip.
@@ -90,5 +103,5 @@ const Nib=(()=>{
    }
    return out
  }
- return {bounds,paint,deposit,imageOf,texture,print,arc,corners}
+ return {bounds,sequence,paint,deposit,imageOf,texture,print,arc,corners}
 })();

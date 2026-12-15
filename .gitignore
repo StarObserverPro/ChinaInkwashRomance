@@ -53,3 +53,5 @@ __pycache__/
 !/sandboxes/ink-space/flow_check.py
 !/sandboxes/ink-space/intent.html
 !/sandboxes/ink-space/intent_check.py
+!/sandboxes/ink-space/walk.html
+!/sandboxes/ink-space/walk_check.py
