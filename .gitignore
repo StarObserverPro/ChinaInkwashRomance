@@ -41,3 +41,4 @@ __pycache__/
 !/sandboxes/text-to-brush/input-C-rejected.json
 !/sandboxes/text-to-brush/teaching-text.md
 !/sandboxes/text-to-brush/replay.py
+!/sandboxes/text-to-brush/study_gap.py
