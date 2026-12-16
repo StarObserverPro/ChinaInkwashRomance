@@ -68,3 +68,6 @@ __pycache__/
 !/sandboxes/ink-space/carry.html
 !/sandboxes/ink-space/carry_bake.py
 !/sandboxes/ink-space/carry_check.py
+!/sandboxes/ink-space/turn.html
+!/sandboxes/ink-space/turn_bake.py
+!/sandboxes/ink-space/turn_check.py
