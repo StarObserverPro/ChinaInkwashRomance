@@ -1,0 +1,162 @@
+[
+  {
+    "id": "ni",
+    "file": "ni.jpg",
+    "artist": "倪瓒",
+    "title": "容膝斋图",
+    "source": "台北故宫，1372",
+    "size": [1788, 3674],
+    "box": [8, 925, 1780, 3668],
+    "exclude": [[0, 0, 255, 1040], [585, 0, 1560, 972], [1610, 0, 1788, 1145], [0, 3410, 128, 3674], [1630, 3380, 1788, 3674]],
+    "regions": {
+      "远山": [280, 970, 1550, 1710],
+      "树梢": [370, 1800, 1060, 2530],
+      "小斋": [858, 2638, 1210, 2890],
+      "水面": [1100, 2250, 1540, 2550]
+    },
+    "url": "https://theme.npm.edu.tw/selection/Article.aspx?sNo=04000992",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/0/09/Ni_Zan._The_Rongxi_Studio.1372._74%2C7x35%2C3._National_Palace_Museum%2C_Taipei.jpg",
+    "sha256": "36889c4b5c232a3315e0c28e16a591337422453071bcad5883057e3aaeddfa5d"
+  },
+  {
+    "id": "mi",
+    "file": "mi.jpg",
+    "artist": "米友仁",
+    "title": "云山图",
+    "source": "大都会艺术博物馆，1973.121.1",
+    "size": [3891, 2070],
+    "box": [10, 120, 3670, 1960],
+    "exclude": [[0, 0, 480, 860], [520, 0, 830, 670], [1610, 0, 1920, 430], [3100, 0, 3660, 270], [3280, 515, 3690, 1960], [0, 1650, 70, 1960]],
+    "regions": {
+      "远峰": [2020, 300, 3100, 950],
+      "前树": [1670, 1040, 2230, 1615]
+    },
+    "url": "https://www.metmuseum.org/art/collection/search/40007",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e2/%E5%8D%97%E5%AE%8B_%E7%B1%B3%E5%8F%8B%E4%BB%81_%E9%9B%B2%E5%B1%B1%E5%9C%96_%E5%8D%B7-Cloudy_Mountains_MET_DP212993.jpg",
+    "sha256": "45bd9119e6178ba71876cd8d99226e98eb7431fbdf5d2f347bdfe8e7d67cdedb"
+  },
+  {
+    "id": "shen",
+    "file": "shen.jpg",
+    "artist": "沈周",
+    "title": "庐山高",
+    "source": "台北故宫，1467",
+    "size": [1799, 3549],
+    "box": [0, 0, 1799, 3549],
+    "exclude": [[0, 0, 465, 200], [735, 0, 840, 176], [1010, 0, 1238, 488], [1238, 0, 1799, 610], [0, 1450, 105, 1650], [1720, 1150, 1799, 1370], [0, 3170, 76, 3549], [1710, 3440, 1799, 3549]],
+    "regions": {
+      "左壁": [60, 900, 395, 1760],
+      "瀑口": [435, 2720, 813, 3220]
+    },
+    "url": "https://theme.npm.edu.tw/selection/Article.aspx?sNo=04000977",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Lofty_Mt.Lu_by_Shen_Zhou.jpg",
+    "sha256": "19d201b549e7e8251574a5f0fe4a8436ad1b12b6ed5cc1bb7e6b5f4df72ba00c"
+  },
+  {
+    "id": "li6",
+    "file": "li6.jpg",
+    "artist": "李可染",
+    "title": "漓江山水",
+    "source": "佳士得 Li River Landscape，1962",
+    "size": [1853, 2700],
+    "box": [0, 0, 1853, 2700],
+    "exclude": [[0, 0, 205, 670], [205, 0, 420, 266], [420, 0, 696, 212], [696, 0, 1250, 204], [0, 2550, 150, 2700], [1720, 2550, 1853, 2700]],
+    "regions": {
+      "隔岸远峰": [300, 290, 745, 755],
+      "左下岸": [50, 1420, 350, 2300]
+    },
+    "url": "https://www.christies.com/lotfinder/Paintings/li-keran-li-river-landscape-5852472-details.aspx",
+    "img": "https://www.christies.com/img/LotImages/2014/HGK/2014_HGK_03365_1730_000%28li_keran_li_river_landscape%29.jpg",
+    "sha256": "2e357511e7045b721a74052436403ec2d0ee071e5fa37fbe66f873ee8f147d90"
+  },
+  {
+    "id": "zhang",
+    "file": "zhang.jpg",
+    "artist": "张大千",
+    "title": "泼墨山水",
+    "source": "邦瀚斯 Splashed Ink Landscape，1976",
+    "size": [4251, 2880],
+    "box": [0, 0, 4251, 2880],
+    "exclude": [[675, 0, 2000, 485]],
+    "regions": {
+      "左峰": [230, 820, 1170, 1530],
+      "云气": [1400, 840, 2220, 1670],
+      "右上峰": [2490, 396, 3640, 800]
+    },
+    "url": "https://www.bonhams.com/auction/27724/lot/708/zhang-daqian-chang-dai-chien-1899-1983-splashed-ink-landscape/",
+    "img": "https://img3.bonhams.com/image?src=Images%2Flive%2F2022-04%2F08%2F25182634-2-2.jpg",
+    "sha256": "e4d29d00da2a07cd8cdb796c9f72806cd6af51a49b962ba52f7a6454dd12d917"
+  },
+  {
+    "id": "huang1",
+    "file": "huang1.jpg",
+    "artist": "黄宾虹",
+    "title": "夜山图意",
+    "source": "浙江省博物馆，1954，潮新闻图版",
+    "size": [655, 902],
+    "box": [0, 0, 655, 902],
+    "exclude": [[431, 0, 573, 218], [0, 848, 56, 902]],
+    "regions": {
+      "山体": [46, 215, 332, 402],
+      "溪桥": [464, 566, 654, 690]
+    },
+    "url": "https://tidenews.com.cn/news.html?id=2440854",
+    "img": "https://app-stc.zjol.com.cn/assets/20230417/1681716263236_643cf42749d31a000173b017.jpeg",
+    "sha256": "d837b4896f752c019090a8808e23b6843b26320e6d44ceb799acc6f664013377"
+  },
+  {
+    "id": "huang4",
+    "file": "huang4.jpg",
+    "artist": "黄宾虹",
+    "title": "黄山文殊院观云图",
+    "source": "清华大学艺术博物馆，小图版",
+    "size": [457, 520],
+    "box": [96, 0, 362, 520],
+    "exclude": [[306, 8, 357, 87], [96, 486, 120, 520]],
+    "regions": {
+      "左上山体": [106, 98, 256, 207],
+      "云带": [251, 239, 332, 260]
+    },
+    "url": "https://www.artmuseum.tsinghua.edu.cn/cpsj/gndc/gcxy/201612/t20161215_1898.shtml",
+    "img": "https://www.artmuseum.tsinghua.edu.cn/cpsj/gndc/gcxy/201612/W020161215603647423745.jpg",
+    "sha256": "5f9b0a500497c21082360986a089818eab7815871b1bc12f28c101a52829e6ed"
+  },
+  {
+    "id": "xia4",
+    "file": "xia4.jpg",
+    "artist": "齐白石",
+    "title": "墨虾",
+    "source": "苏富比 2576，1946",
+    "size": [2048, 6113],
+    "box": [0, 0, 2048, 6113],
+    "exclude": [[1770, 0, 2048, 1730], [1850, 1930, 2048, 3020], [1820, 4050, 2048, 5440], [0, 5800, 255, 6113]],
+    "regions": {
+      "上虾腹": [1160, 631, 1515, 1250],
+      "上虾头": [946, 1260, 1280, 1620]
+    },
+    "url": "https://www.sothebys.com/en/buy/auction/2021/fine-chinese-paintings/qi-baishi-qi-bai-shi-ink-shrimps-mo-xia",
+    "img": "https://sothebys-md.brightspotcdn.com/dims4/default/7efbf59/2147483647/strip/true/crop/670x2000%2B0%2B0/resize/2048x6113%21/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2Feb%2Fb3%2F4aed81204ea5a3f8a2581fa36b9a%2F1043-431hk1094-brtcg-1.jpg",
+    "sha256": "e31360f9183bdfe0d9bef4f41b64ec60eeeeaf6f7186216cfdc19b2904606c7b"
+  },
+  {
+    "id": "ferry",
+    "file": "ferry.png",
+    "artist": "水墨江山",
+    "title": "溪桥候渡",
+    "source": "Reserve · t=1，留后笔，含沿途续笔",
+    "size": [1620, 900],
+    "box": [0, 0, 1620, 900],
+    "exclude": [],
+    "regions": {
+      "远峰": [234, 90, 503, 237],
+      "岸柳": [180, 270, 407, 471],
+      "桥拱": [544, 342, 925, 503],
+      "舟子": [1004, 543, 1163, 691],
+      "船篷": [1136, 597, 1324, 678],
+      "岸屋": [1055, 414, 1316, 493]
+    },
+    "url": "",
+    "img": "",
+    "sha256": "40028c2d23d7c5666be96d50f626a524c692f9bf83965aaf5ff703b158bdeb04"
+  }
+]

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溪桥候渡 · 水墨江山</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213832;background:#eeeee7;font:15px/1.75 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}main{max-width:1200px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}
+h1,h2{font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;margin:0;font-weight:600;letter-spacing:.08em}h1{font-size:clamp(25px,3.2vw,38px);line-height:1.35}h2{font-size:20px}small,.small{font-size:13px;color:#516861;letter-spacing:.02em}
+.row,.strip,.tabs,.controls,.head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.head,.row{justify-content:space-between}.head{margin-bottom:16px;gap:14px}
+.title{display:flex;gap:13px;align-items:center}.seal{color:#fff9ed;background:#9b4032;line-height:1.2;font-size:14px;letter-spacing:.05em;border-radius:4px;padding:6px 5px;font-family:serif}
+button,input,summary{cursor:pointer;font:inherit;color:inherit}button{padding:7px 14px;border:1px solid #bac5ba;background:#f9f8f1;border-radius:5px;font-size:14px;font-weight:500;line-height:1.5}
+button:hover{border-color:#35594c}button[aria-pressed=true],button.primary{background:#21473d;color:#fdf9ef;border-color:#21473d}
+button:disabled{cursor:progress;opacity:.55}input{accent-color:#964333}input[type=range]{height:24px;margin:0}
+.frame{position:relative;background:#f9f6eb;box-shadow:0 5px 18px #2a3c3010;overflow:hidden;border-radius:3px}
+canvas{width:100%;height:auto;display:block;aspect-ratio:1.8}#loading{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(85%,350px);padding:12px 18px;background:#fffdf3ed;border:1px solid #e0dcc9;color:#1f4236;text-align:center;border-radius:6px}
+progress{display:block;width:100%;height:5px;margin-top:10px;accent-color:#9b4032}
+.controls{margin:16px 0 9px;gap:11px}.strip{flex:1;min-width:190px;flex-wrap:nowrap}.strip input{min-width:54px;flex:1}.strip button{white-space:nowrap;background:none;border:none;padding:5px 2px}.strip button:hover{color:#993b2c}
+#play{min-width:94px}.tick{display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}#event{color:#984232;font-size:14px}
+.summary{min-height:1.7em;margin-bottom:15px}section,details{border-top:1px solid #bdc6b9;padding:15px 0}details{padding:13px 0}
+p{margin:7px 0}summary{font-weight:600}a{color:#286154;text-underline-offset:4px}
+.ledger{display:grid;grid-template-columns:repeat(4,1fr);margin:15px 0 12px;gap:13px}
+.cell{border-left:2px solid #baad91;padding-left:12px}.cell b{display:block;font:600 27px/1.5 Georgia,serif;font-variant-numeric:tabular-nums}.cell em{font:14px sans-serif;margin-left:4px;color:#56655b}
+.ledger .cell:last-child{border-color:#9e4031}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7}th,td{text-align:left;border-bottom:1px solid #daddd1;padding:7px 6px;vertical-align:top}
+td:nth-child(2){font-variant-numeric:tabular-nums;color:#903d31}th:nth-child(1){width:22%}th:nth-child(2){width:13%}
+#speed{max-width:120px}.meta{color:#516861;font-size:13px}.tabs{gap:5px}
+@media(max-width:740px){main{padding-top:14px}.tabs{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.tabs button{font-size:12px;padding:8px 1px}.head{margin-bottom:11px;gap:10px}.controls{gap:8px;margin-top:9px}.controls .strip{flex:auto}.tick{margin-right:auto}.controls{display:grid;grid-template-columns:85px 1fr}.controls #save{justify-self:end}#play{min-width:78px;padding:7px 9px}.ledger{grid-template-columns:repeat(2,1fr)}.cell b{font-size:23px}th:first-child{width:26%}.strip{gap:6px;min-width:0}.row{gap:4px}table{font-size:13px}body{font-size:14px}.summary{margin-bottom:10px}}
+</style>
+</head>
+<body><main>
+<header class="head">
+ <div class="title"><span class="seal">水墨<br>江山</span><div><h1>溪桥候渡</h1><small>走同一条路，换一种用笔的分寸</small></div></div>
+ <div class="tabs" aria-label="全程笔数上限">
+  <button data-k="0">36 疏写</button><button data-k="1">85 小景</button>
+  <button data-k="2">360 舟桥</button><button data-k="4">360 重舟</button><button data-k="3" aria-pressed="true">720 细写</button>
+ </div>
+</header>
+<div class="frame">
+ <canvas id="view" width="1440" height="800" aria-label="从竹树夹道的石径走向江边，近看乌篷船和对岸石桥"></canvas>
+ <div id="loading"><span id="message">正在铺纸</span><progress id="progress" value="0" max="706"></progress></div>
+</div>
+<div class="controls">
+ <button id="play" class="primary" disabled>往水边走</button>
+ <div class="strip"><button data-t="0">径口</button><input type="range" id="pos" min="0" max="1000" value="0" aria-label="行程"><button data-t="1">水边</button></div>
+ <label class="tick"><input type="checkbox" id="extend" checked>沿途续笔</label>
+ <button id="save" disabled>存画</button>
+</div>
+<div class="row summary"><span id="event"></span><span id="status" class="small"></span></div>
+<section>
+ <div class="row"><h2 id="caption">功夫花在哪儿</h2>
+ <label class="strip" style="flex:0 1 auto"><small>平均每笔含停顿</small><input id="speed" type="range" min="2" max="16" value="10" aria-label="假设平均秒数"><span id="seconds"></span></label></div>
+ <p id="idea"></p>
+ <div class="ledger" id="ledger"></div>
+ <p id="clock" class="small"></p>
+</section>
+<details open>
+ <summary>逐层看笔数与取舍</summary>
+ <table><thead><tr><th>位置</th><th>笔数</th><th>画了什么</th></tr></thead><tbody id="breakdown"></tbody></table>
+ <p class="meta">按一次落笔到提笔计数。笔毫散开、同一笔在纸上扩散或随镜头移动，都只记一次。水边统计终点所用图层的原始笔数，重叠或被遮住的笔也在内。两档 360 可在同一位置来回切换。取消续笔可以单看图层运动。</p>
+</details>
+<details>
+ <summary>走动时引擎做了多少事</summary>
+ <p>远山连同纸色固定。桥与对岸、船与水影、岸石与芦丛各自按距离移动。近树和竹先退出画面，石径贴地做透视变化。第一次接近水边时，每帧最多新算一笔，将它在纸上展开的八个阶段存下来。沿原路返回或再走一遍，都能复用。</p>
+ <p id="runtime" class="meta"></p>
+ <p class="meta">小径和笔组按这条路线编排，支持往返。摄像机沿固定轨迹看分层景物，绕船看背面需要另备视图。舟与水影共同移动，未模拟船体独立航行。四档共用同一套运笔与纸面计算。第五种分配直接组合已有图层。</p>
+</details>
+<details>
+ <summary>一幅小景要画多久</summary>
+ <p><a href="https://gansu.gscn.com.cn/system/2026/07/20/013528828.shtml" target="_blank" rel="noopener">彭春连画漓江</a>，小折扇的写意山水要一个多小时。<a href="https://msb.zjol.com.cn/html/2014-09/20/content_2824620.htm?div=-1" target="_blank" rel="noopener">《美术报》记陆俨少</a>画五尺三开的雁荡山水，连设色补笔不到一个半小时。两例都没记笔数。滑杆只换算假定工时，实际点苔、拖长线、调墨、等干各有节奏。</p>
+ <p>《<a href="https://zh.wikisource.org/zh/林泉高致集" target="_blank" rel="noopener">林泉高致集</a>》谈到用多遍淡墨加深同一处，再用重墨分清松林石角。看桥洞里那一片纸白。它可以一笔不添，靠桥身和水影一层层把它让出来。</p>
+</details>
+</main>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="across.js"></script>
+<script src="skiff.js"></script>
+<script src="landing.js"></script>
+<script src="journey.js"></script>
+<script src="walk.js"></script></body></html>

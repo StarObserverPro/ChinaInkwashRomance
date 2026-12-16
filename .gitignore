@@ -42,3 +42,32 @@ __pycache__/
 !/sandboxes/text-to-brush/teaching-text.md
 !/sandboxes/text-to-brush/replay.py
 !/sandboxes/text-to-brush/study_gap.py
+
+# Browser-only ink study. Keep local image inputs and exports out of version control.
+!/sandboxes/ink-space/
+!/sandboxes/ink-space/index.html
+!/sandboxes/ink-space/*.js
+!/sandboxes/ink-space/smoke.py
+!/sandboxes/ink-space/bundle.py
+!/sandboxes/ink-space/flow.html
+!/sandboxes/ink-space/flow_check.py
+!/sandboxes/ink-space/intent.html
+!/sandboxes/ink-space/intent_check.py
+!/sandboxes/ink-space/walk.html
+!/sandboxes/ink-space/walk_check.py
+!/sandboxes/ink-space/reserve.html
+!/sandboxes/ink-space/reserve_check.py
+!/sandboxes/ink-space/reserve_bake.py
+
+# Reproducible image measurements only. Local scans remain ignored.
+!/sandboxes/ink-space/tone_probe.py
+!/sandboxes/ink-space/tone_measure.py
+!/sandboxes/ink-space/tone_refs.json
+
+# Rehearsing one long brush gesture at a time
+!/sandboxes/ink-space/carry.html
+!/sandboxes/ink-space/carry_bake.py
+!/sandboxes/ink-space/carry_check.py
+!/sandboxes/ink-space/turn.html
+!/sandboxes/ink-space/turn_bake.py
+!/sandboxes/ink-space/turn_check.py
