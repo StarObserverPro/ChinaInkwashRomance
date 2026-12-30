@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>移舟换面 · 溪桥候渡</title>
+<style>
+:root{--ink:#193a34;--jade:#26564d;--gray:#5d7169;--cinnabar:#a44931;--line:#c2c9bf;--song:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#eeeee5;color:var(--ink);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94%,1080px);margin:auto;padding:22px 0 56px}header,.line,.tools,.tabs,.name{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.line{justify-content:space-between}header{margin:0 0 15px}
+h1,h2,b{font:600 30px/1.5 var(--song);letter-spacing:.08em;margin:0}
+h2{font-size:23px}b{font-size:18px}.seal{padding:5px;line-height:1;letter-spacing:.12em;color:#fff8e8;background:var(--cinnabar);writing-mode:vertical-rl;border:2px double #eeeee5;border-radius:3px;font-family:var(--song)}
+small,.note,output{color:var(--gray);font-size:14px;font-variant-numeric:tabular-nums}.name small{letter-spacing:.13em}
+button{padding:6px 13px;background:none;cursor:pointer;font:inherit;font-size:14px;line-height:1.6;color:var(--jade);border:1px solid transparent;border-radius:3px}
+button:hover{border-color:#889f94}.tabs{gap:4px;padding:3px;background:#e0e4d9;border-radius:4px}
+button[aria-pressed=true],button.primary{background:var(--jade);color:#fffdf1}input{accent-color:var(--jade);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cinnabar);outline-offset:2px}
+canvas{width:100%;height:auto;display:block;background:#f9f6eb}
+#view{touch-action:pan-y;cursor:ew-resize}#stage{position:relative;box-shadow:0 3px 10px #23362811}
+#loading{display:grid;place-items:center;position:absolute;inset:0;background:#faf7ee;font:20px var(--song)}
+.tools{margin:14px 0 10px;gap:12px}.tools input{flex:1;min-width:70px}
+#angle{text-align:right;min-width:3.8em}#run{min-width:6.4em}
+.blurb{margin:6px 0 14px;color:#37574e;min-height:1.7em}
+.tune{margin:8px 0 20px;gap:16px}.tune label{display:flex;align-items:center;gap:8px;font-size:14px}
+#memory{width:140px}.tune output{min-width:3.5em}
+fieldset{border:none;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.55}
+section{border-top:1px solid var(--line);padding-top:18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;background:#f9f6eb}
+.pair b{padding:14px 0 0 20px;color:var(--jade)}.pair b+ b{color:var(--cinnabar);border-left:1px solid var(--line)}
+#action{padding:10px 0 6px;min-height:42px}.note{margin:8px 0 15px}
+details{margin-top:17px;padding-top:13px;border-top:1px solid var(--line);max-width:72em}
+summary{cursor:pointer;color:var(--jade)}details p{max-width:58em;line-height:1.9;font-size:14px}
+@media(max-width:730px){main{padding-top:14px}h1{font-size:24px}h2{font-size:20px}.name small{font-size:13px}.tabs{width:100%;justify-content:space-between}.tabs button{flex:1;white-space:nowrap}.tools{gap:5px;margin:9px 0}button{padding:6px 8px}#lens{min-width:5em}.tune{gap:8px}#memory{width:115px}.tune label{gap:4px}.pair b{padding:9px 0 0 10px;font-size:15px}.blurb,.note,#action{font-size:14px}.line.small{gap:1px}.tools input{max-width:100%}}
+</style>
+<main>
+<header><div class="name"><span class="seal">溪桥</span><h1>移舟换面</h1><small>候渡图 · 近水篇</small></div>
+<div class="tabs" aria-label="投影方式"><button data-mode="0">整层平移</button><button data-mode="1">单一透视</button><button data-mode="2">留墨换面</button></div></header>
+<div id="stage"><canvas width="1440" height="800" id="view" aria-label="舟子撑篙，镜头从船侧转向船头。左右拖动画面改变视角。"></canvas><div id="loading">正在铺纸，准备远山和渡舟…</div></div>
+<div class="tools"><button class="primary" id="run">从头走近</button><input type="range" min="0" max="1000" value="620" id="path" aria-label="沿岸移动"><output id="angle"></output><button id="lens">近看篷口</button></div>
+<div class="line"><div class="name"><button data-u="0">船侧</button><button data-u=".27">初转</button><button data-u=".55">两面相接</button><button data-u="1">船头</button></div><small>左右拖动画面也可换位</small></div>
+<p class="blurb" id="guide"></p>
+<fieldset id="tuning"><div class="line tune">
+<label>篷侧保留的角度<input id="memory" type="range" min="0" max="24" value="18" aria-label="最多保留多少度的侧面"><output id="amount">18°</output></label>
+<label><input type="checkbox" checked id="wet">让旧墨洇开</label>
+</div></fieldset>
+<section>
+<div class="line small"><h2>转角处的两组笔</h2><button id="slow">慢放这段</button></div>
+<p class="note">同一段转身，左边单看原有的侧篷，右边单看迎面露出的篷口。两组笔在上面合成一只船。</p>
+<div class="pair"><b>旧笔 · 侧面</b><b>续笔 · 迎面</b></div>
+<canvas id="proof" width="1440" height="396" aria-label="左边旧墨散入篷面，右边拱线和门槛逐笔显现"></canvas>
+<div id="action"></div>
+<details><summary>两种视角怎样落在同一条船上</summary>
+<p>拖到船头，依次选上面的三种画法。第一种把初始船影整层放大挪动。第二种用同一个视点投影立体船，鱼篓按篷口遮挡显现。第三种让迎面的篷口随镜头转，后半条船仍保留一部分侧面，交接处共用同一圈篷骨。保留角度调到零，可以专看笔墨怎样交接。</p>
+<p>远山和对岸沿用已有墨层。近处预先写好笔锋和墨痕，移动时重算投影。鱼篓本来就在篷里，能看见它以后才补一笔竖篾。篷口、侧脸和船头各自按露出的宽度决定何时续笔。主画支持来回拖动，停住时墨也停住。</p>
+<p>下方两组笔始终显示「留墨换面」的分解。勾选晕墨时，个别旧线的墨会沿局部纸纹散开。它们从事先算好的浓、淡两种状态过渡。试验只覆盖这段从船侧转到船头的路线，俯角从 9° 增至 16°。</p>
+</details>
+</section>
+</main>
+<script type="application/json" id="plates">null</script>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="across.js"></script>
+<script src="fore.js"></script>
+<script src="ridge.js"></script>
+<script src="ferry.js"></script>
+<script src="arcade.js"></script>
+<script src="longboat.js"></script>
+<script src="damp.js"></script>
+<script src="turnink.js"></script>
+<script src="oarsman.js"></script>
+<script src="boathull.js"></script>
+<script src="crossing.js"></script>
+<script src="turn.js"></script>
+</html>

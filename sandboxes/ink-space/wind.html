@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风过溪桥 · 水墨江山</title>
+<style>
+:root{--bg:#eeefe8;--ink:#1c3a35;--jade:#25564c;--pale:#dde3d9;--paper:#f9f6eb;--red:#a54730;--song:"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.65 system-ui,sans-serif;color:var(--ink)}
+main{width:min(1160px,95vw,142vh);margin:16px auto 42px}header,.row,nav,.logo,.split,.track{display:flex;align-items:center;gap:12px}
+header,.split{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:12px}
+.seal{padding:4px 4px 5px 5px;line-height:1.09;font-family:var(--song);letter-spacing:.1em;background:var(--red);color:var(--paper);border-radius:3px;transform:rotate(-3deg);font-size:14px;font-weight:600}
+h1,h2{font:600 28px/1.5 var(--song);letter-spacing:.12em;margin:0}h2{font-size:19px}small,output{color:#50685f;font-size:14px}
+nav{gap:3px;padding:4px;background:var(--pale);border-radius:6px}button{border:0;border-radius:5px;padding:7px 15px;color:var(--ink);background:none;font:inherit;cursor:pointer;touch-action:manipulation}
+button:hover{background:#d2dcd1}button[aria-pressed=true],.primary{background:var(--jade);color:white}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{min-width:98px}.primary:hover{background:#367061}
+#frame{box-shadow:0 4px 16px #21352914;background:var(--paper);position:relative}
+canvas{display:block;width:100%;height:auto}#picture{cursor:pointer;touch-action:pan-y}
+#wait{position:absolute;inset:0;display:grid;place-items:center;font:17px var(--song)}
+#picture.touch,#press{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.row{margin:12px 0;min-height:42px}input{accent-color:var(--jade);flex:1;min-width:0;cursor:pointer;height:32px}
+#ind{font-variant-numeric:tabular-nums;min-width:86px;text-align:right}#contact,#back,#next{background:var(--pale)}
+#press.on{background:var(--red)}#hint{margin:7px 0;font:16px/1.7 var(--song)}
+#ledger{margin-top:17px;padding:16px 20px 15px;background:#f8f8f1;border:1px solid #d8ded3}
+#ledger .row{margin:0;gap:9px}
+#ledger button{font-size:14px;padding:5px 10px}
+#tracks{margin:12px 0}#chart{flex:1;min-width:0;width:0;height:102px;cursor:pointer;touch-action:pan-y}
+.track span{display:flex;flex-direction:column;flex:none;gap:2px;font-size:14px;color:#4e675e;line-height:24px}
+#caption{font-size:16px;color:var(--red)}strong{color:var(--red)}p{margin:6px 0}details{margin:13px 0 5px}
+#why{color:#384c43;font-size:14px;margin:6px 0 9px}#why span{display:inline-block;margin:0 .9em 0 0;font-variant-numeric:tabular-nums}
+#hops{display:flex;gap:8px}#hops button{background:var(--pale)}#hops button:disabled{opacity:.5;cursor:default}
+summary{cursor:pointer;color:var(--jade)}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:4px 8px;border-bottom:1px solid #d9ded7}th:first-child,td:first-child{text-align:left}tr.chosen{color:var(--red);font-weight:bold}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;margin-top:15px}
+[hidden]{display:none!important}
+@media(max-width:755px){main{margin-top:10px}.logo{gap:8px}.logo small{display:none}h1{font-size:22px}
+button{font-size:14px;padding:8px 10px}nav{gap:0}.seal{font-size:11px}header,.row{gap:6px}.primary{min-width:69px}#ind{min-width:70px;font-size:13px}
+#hint{font-size:15px}.notes{grid-template-columns:1fr;gap:4px}#game{flex-wrap:wrap}#game input{max-width:145px}#game #status{flex-basis:100%}h2{font-size:18px}
+#ledger{padding:10px 12px}.split{gap:6px}#ledger .row{flex-wrap:wrap;gap:6px}#ledger button{padding:6px 8px}#caption{font-size:15px}}
+@media(max-width:430px){header{justify-content:center;gap:10px}header nav{width:100%}header button{flex:1}#back{display:none}td,th{padding:4px}}
+</style>
+<main>
+<header><div class="logo"><span class="seal">水墨<br>江山</span><h1>风过溪桥</h1><small>白鹭点水 · 动静之间</small></div>
+<nav aria-label="切换表演"><button data-mode="bird" aria-pressed="true">观鹭</button><button data-mode="wind" aria-pressed="false">看风</button><button data-mode="play" aria-pressed="false">自己操控</button></nav></header>
+<div id="frame"><canvas id="picture" width="1440" height="800" aria-label="桥边白鹭低头点水，柳梢、桥影与芦苇错落响应风势。"></canvas><div id="wait">正在铺纸排稿…</div></div>
+<div class="row" id="film"><button class="primary" id="run">播放</button><input type="range" id="pos" min="0" max="287" value="0" step="1" aria-label="短片逐格查看"><output id="ind"></output><button id="contact">看点水</button></div>
+<div class="row" id="game" hidden><button class="primary" id="press">按住蓄势</button><small>远</small><input id="lens" min="0" max="100" value="32" type="range" aria-label="镜头远近"><small>近</small><button id="back">复位</button><small id="status"></small></div>
+<p id="hint"></p>
+<section id="ledger">
+<div class="split"><h2>这一拍，哪里动？</h2>
+<div class="row"><nav id="policy" aria-label="选择前瞻长度"><button data-depth="1" aria-pressed="false">只看当拍</button><button data-depth="8" aria-pressed="true">连看八拍</button></nav><button id="next">换一局</button></div></div>
+<div id="tracks" class="track"><span>白鹭<br>柳梢<br>桥影<br>芦苇</span><canvas id="chart" width="1800" height="204" aria-label="四行换稿表，颜色越深，动作幅度越大。点击任一列查看该拍。"></canvas></div>
+<div class="split"><b id="caption"></b><small id="stats"></small></div>
+<details id="more"><summary>这一拍怎样取舍</summary><p id="read"></p>
+<div id="hops"><button id="prev">上一次起笔</button><button id="after">下一次起笔</button></div>
+<div id="why"></div>
+<table><thead><tr><th>候选</th><th>平均得分</th><th>波动</th><th>取舍分</th></tr></thead><tbody id="rank"></tbody></table>
+<p><small>连看八拍时，每个候选试演 24 次，各候选面对同一批风势变化。只看当拍时，直接按这一拍打分。取舍分按平均得分减去 0.23 倍标准差计算。领先「不添新笔」不超过 0.036，就保留原稿。分数只在本次决策中相互比较。</small></p></details>
+</section>
+<div class="notes"><p><strong>看第二阵风</strong>　两场分镜都在第 139 格点水。拖到点水之前，在「观鹭」与「看风」之间切换。下方每列为四格，点一下就能回看。墨色深浅表示动作幅度。</p>
+<p><strong>试着等一等</strong>　选「自己操控」，按住画面或空格。按钮转红后松开才点水。等的时候可以拉近镜头，风和水纹仍会往下走。短按则收势。</p></div>
+</main>
+<script type="application/json" id="ground">null</script>
+<script type="application/json" id="plates">null</script>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="across.js"></script>
+<script src="fore.js"></script>
+<script src="ridge.js"></script>
+<script src="ferry.js"></script>
+<script src="arcade.js"></script>
+<script src="longboat.js"></script>
+<script src="damp.js"></script>
+<script src="turnink.js"></script>
+<script src="oarsman.js"></script>
+<script src="boathull.js"></script>
+<script src="crossing.js"></script>
+<script src="valley.js"></script>
+<script src="haven.js"></script>
+<script src="willow.js"></script>
+<script src="shoal.js"></script>
+<script src="span.js"></script>
+<script src="water.js"></script>
+<script src="quay.js"></script>
+<script src="shores.js"></script>
+<script src="inksearch.js"></script>
+<script src="windplan.js"></script>
+<script src="plumage.js"></script>
+<script src="gust.js"></script>
+<script src="acting.js"></script>
+<script src="pond.js"></script>
+<script src="wind.js"></script>
+</html>

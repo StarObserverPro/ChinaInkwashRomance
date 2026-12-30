@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溪桥候渡 · 给后笔留白</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213832;background:#eeeee7;font:15px/1.75 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}main{max-width:1200px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}
+h1,h2{font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;margin:0;font-weight:600;letter-spacing:.08em}h1{font-size:clamp(25px,3.2vw,38px);line-height:1.35}h2{font-size:20px}small,.small{font-size:13px;color:#516861;letter-spacing:.02em}
+.row,.strip,.tabs,.controls,.head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.head,.row{justify-content:space-between}.head{margin-bottom:16px;gap:14px}
+.title{display:flex;gap:13px;align-items:center}.seal{color:#fff9ed;background:#9b4032;line-height:1.2;font-size:14px;letter-spacing:.05em;border-radius:4px;padding:6px 5px;font-family:serif}
+button,input,summary{cursor:pointer;font:inherit;color:inherit}button{padding:7px 14px;border:1px solid #bac5ba;background:#f9f8f1;border-radius:5px;font-size:14px;font-weight:500;line-height:1.5}
+button:hover{border-color:#35594c}button[aria-pressed=true],button.primary{background:#21473d;color:#fdf9ef;border-color:#21473d}
+button:disabled{cursor:progress;opacity:.55}input{accent-color:#964333}input[type=range]{height:24px;margin:0}
+.frame{position:relative;background:#f9f6eb;box-shadow:0 5px 18px #2a3c3010;overflow:hidden;border-radius:3px}
+canvas{width:100%;height:auto;display:block;aspect-ratio:1.8}#loading{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(85%,350px);padding:12px 18px;background:#fffdf3ed;border:1px solid #e0dcc9;color:#1f4236;text-align:center;border-radius:6px}
+progress{display:block;width:100%;height:5px;margin-top:10px;accent-color:#9b4032}
+.controls{margin:16px 0 9px;gap:11px}.strip{flex:1;min-width:190px;flex-wrap:nowrap}.strip input{min-width:54px;flex:1}.strip button{white-space:nowrap;background:none;border:none;padding:5px 2px}.strip button:hover{color:#993b2c}
+#play{min-width:94px}.tick{display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}#event{color:#984232;font-size:14px}
+.summary{min-height:1.7em;margin-bottom:15px}section,details{border-top:1px solid #bdc6b9;padding:15px 0}details{padding:13px 0}
+p{margin:7px 0}summary{font-weight:600}a{color:#286154;text-underline-offset:4px}
+.ledger{display:grid;grid-template-columns:repeat(4,1fr);margin:15px 0 12px;gap:13px}
+.cell{border-left:2px solid #baad91;padding-left:12px}.cell b{display:block;font:600 27px/1.5 Georgia,serif;font-variant-numeric:tabular-nums}.cell em{font:14px sans-serif;margin-left:4px;color:#56655b}
+.ledger .cell:last-child{border-color:#9e4031}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7}th,td{text-align:left;border-bottom:1px solid #daddd1;padding:7px 6px;vertical-align:top}
+td:nth-child(2){font-variant-numeric:tabular-nums;color:#903d31}th:nth-child(1){width:22%}th:nth-child(2){width:13%}
+#speed{max-width:120px}.meta{color:#516861;font-size:13px}.tabs{gap:5px}
+@media(max-width:740px){main{padding-top:14px}.tabs{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.tabs button{font-size:12px;padding:8px 1px}.head{margin-bottom:11px;gap:10px}.controls{gap:8px;margin-top:9px}.controls .strip{flex:auto}.tick{margin-right:auto}.controls{display:grid;grid-template-columns:85px 1fr}.controls #save{justify-self:end}#play{min-width:78px;padding:7px 9px}.ledger{grid-template-columns:repeat(2,1fr)}.cell b{font-size:23px}th:first-child{width:26%}.strip{gap:6px;min-width:0}.row{gap:4px}table{font-size:13px}body{font-size:14px}.summary{margin-bottom:10px}}
+#status,.value{font-variant-numeric:tabular-nums}.stages{display:flex;gap:5px;flex-wrap:wrap}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:13px 0}
+figure{margin:0}figure canvas{aspect-ratio:88/82;background:#f9f6eb;border-radius:3px}
+figcaption{padding-top:5px;font-size:14px;text-align:center}
+#test,#sample{aspect-ratio:auto;background:#f9f6eb;margin:12px 0 5px}
+select{padding:8px;background:#faf8ef;border:1px solid #beccbe;border-radius:5px;font-size:14px;color:inherit;max-width:100%}
+.value{color:#913d2e}#inspect{min-width:100px;width:230px;max-width:100%}
+#judge{font-size:15px;line-height:1.9;max-width:66em}
+#facts{margin-top:5px}small{font-weight:400}#penlab{display:flex;gap:6px;flex-wrap:wrap}
+#motion{scroll-margin-top:12px}.read{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chips{display:flex;justify-content:space-between;font-size:14px;letter-spacing:.015em;gap:12px;margin:0 0 11px}
+@media(max-width:740px){.tabs{grid-template-columns:repeat(3,1fr)}.tabs button,.stages button{font-size:13px}.stages{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.stages button{padding:7px 2px}
+.trio{gap:4px}.trio figcaption{font-size:12px}.tick{font-size:13px;white-space:nowrap}.chips{font-size:13px}
+.controls{grid-template-columns:1fr 1fr}.controls .strip{grid-column:2/4}.controls{grid-template-columns:84px 1fr 72px}
+.controls .tick{grid-column:1/3}.controls #save{grid-column:3}#penlab{margin-top:8px}#inspect{width:170px}}
+</style>
+</head>
+<body><main>
+<header id="motion" class="head">
+ <div class="title"><span class="seal">水墨<br>江山</span><div><h1>溪桥候渡</h1><small>一笔写足，还是给下一笔留白</small></div></div>
+ <div class="tabs" aria-label="同一机位比较">
+  <button data-k="0">上版原画</button>
+  <button data-k="1">新舟 · 不预留</button>
+  <button data-k="2" aria-pressed="true">新舟 · 留后笔</button>
+ </div>
+</header>
+<div class="frame">
+ <canvas id="view" width="1620" height="900" aria-label="沿着柳树和竹子之间的石径走向江边，看舟子撑篙"></canvas>
+ <div id="loading"><span id="message">正在展卷</span><progress id="progress" value="0" max="1"></progress></div>
+</div>
+<div class="controls">
+ <button id="play" class="primary" disabled>往水边走</button>
+ <div class="strip"><button data-t="0">径口</button><input type="range" id="pos" min="0" max="1000" value="0" aria-label="行程"><button data-t="1">水边</button></div>
+ <label class="tick"><input type="checkbox" id="extend" checked>沿途续笔</label>
+ <button id="save" disabled>存画</button>
+</div>
+<div class="row summary"><span id="event"></span><span id="status" class="small"></span></div>
+<section>
+ <div class="row"><h2>舟子怎样从纸上站起来</h2>
+ <div class="stages" aria-label="分阶段比较">
+ <button data-stage="0">铺底</button><button data-stage="1">立形</button><button data-stage="2" aria-pressed="true">添褶前</button><button data-stage="3">收笔</button>
+ </div></div>
+ <div class="trio">
+  <figure><canvas width="352" height="328" id="face0"></canvas><figcaption>上版原画</figcaption></figure>
+  <figure><canvas width="352" height="328" id="face1"></canvas><figcaption>新舟 · 不预留</figcaption></figure>
+  <figure><canvas width="352" height="328" id="face2"></canvas><figcaption>新舟 · 留后笔</figcaption></figure>
+ </div>
+ <p id="judge"></p>
+ <p class="meta">上版取船层 7、20、52、107 笔四个阶段。新舟两列用相同的动作计划和随机种子，仅在右列给船上后续的笔留位置。这里放大的是预画步骤，还没加行走中的续笔。</p>
+</section>
+<section>
+ <div class="row"><h2>看同一笔怎样运腕</h2>
+ <div id="penlab"><button data-m="0" aria-pressed="true">篷顶转折</button><button data-m="1">山石侧擦</button><button data-m="2">迎风长叶</button></div></div>
+ <canvas width="1610" height="230" id="sample" aria-label="同样的笔、墨和用笔意图，左边慢而稳，右边快而放"></canvas>
+ <div class="chips"><span>左　放慢，稳住笔锋</span><span>右　加速，放开手腕</span></div>
+ <p class="meta">两笔使用相同的笔宽、墨量、含水、意图路径与随机种子。改变腕部横摆、按压力度的波动、转腕和行笔节奏。笔毫各自拖曳，收笔处允许自然偏离。</p>
+</section>
+<details>
+ <summary>看一次选笔怎样取舍</summary>
+ <div class="read" style="padding:10px 0"><select id="area" aria-label="观察图层"></select>
+ <input id="inspect" type="range" min="1" value="2" max="152" aria-label="预画笔号"><span id="pen"></span></div>
+ <p id="choice"></p><p class="meta" id="reason"></p>
+ <p class="meta">蒙特卡罗试算沿笔路抽 64 个位置，扰动落点和着墨量。候选共用这些样本，比较当前形体、未来墨迹能显出多少、湿边是否容易洇开。需要一次成形的独立重笔可以直接写足。后续覆盖按预定笔路估计，已画部分读取本层实际纸面。各项权重是本次画题的设定。</p>
+</details>
+<details>
+ <summary>全程笔数、续笔和缓存</summary>
+ <div class="ledger" id="facts"></div>
+ <p id="budget"></p><p class="meta" id="runtime"></p>
+ <p class="meta">纸上每次落笔至提笔算一次。桥和对岸复用上版墨层。远山固定，石径贴地投影，其他层按距离移动。每帧最多生成一笔，倒拖时重放先前的落笔阶段。缓存的笔只跟着各自的图层走，续笔不再引起整张纸洇染。机位沿一条预设小径往返。</p>
+ <div class="read"><button id="bake">重新计算全部笔墨</button><button id="top">回到画面</button></div>
+</details>
+</main>
+<script type="application/json" id="baked">null</script>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="across.js"></script>
+<script src="skiff.js"></script>
+<script src="landing.js"></script>
+<script src="journey.js"></script>
+<script src="fore.js"></script>
+<script src="ridge.js"></script>
+<script src="ferry.js"></script>
+<script src="reserveplan.js"></script>
+<script src="reserveview.js"></script>
+<script src="reserve.js"></script></body></html>

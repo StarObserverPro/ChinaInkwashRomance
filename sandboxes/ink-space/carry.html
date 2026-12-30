@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一笔过肩 · 溪桥候渡</title>
+<style>
+:root{color-scheme:light;--jade:#23574e;--old:#7b877e;--line:#ccc9b9;--seal:#a74631;--song:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#eeeee6;color:#223b34;font:15px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(94%,1080px);margin:0 auto;padding:24px 0 56px}header,nav,.row,.tools,.choices,.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.top{justify-content:space-between}header{margin:0 0 16px}h1,h2{margin:0;font:600 31px/1.4 var(--song);letter-spacing:.1em}h2{font-size:25px}
+.seal{background:var(--seal);color:#fff9ed;padding:5px 6px;line-height:1;letter-spacing:.12em;writing-mode:vertical-rl;font-family:var(--song);border:2px double #eeeee6;border-radius:3px}
+b{font-weight:550}.book,small,summary{font-size:13px;color:#606f65} .book{letter-spacing:.14em}a{color:var(--jade);text-underline-offset:4px}button{font:inherit;font-size:14px;cursor:pointer;color:var(--jade);border:1px solid transparent;padding:6px 13px;border-radius:3px;background:none}
+button:hover{border-color:#9daea1}button[aria-pressed=true],button.primary{color:#fffef6;background:var(--jade)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+nav,.choices{gap:3px}.choices{background:#e1e5d9;padding:3px;border-radius:4px}nav{margin-left:6px}canvas{display:block;width:100%;height:auto}
+#stage{position:relative;background:#fcfaf1;box-shadow:0 2px 9px #55583a13}#loading{position:absolute;inset:0;display:grid;place-items:center;background:#fbfaf2;color:var(--jade);font:19px var(--song)}
+#place{font-size:14px;font-variant-numeric:tabular-nums;text-align:right;width:8em}
+.tools{padding:12px 0 9px;gap:16px}.tools input{flex:1;min-width:70px}input{accent-color:var(--jade);cursor:pointer}#play,#rewind{min-width:6.4em}
+#caption{min-height:1.7em;margin:0;color:#476054}.folio{border-top:1px solid #b9c2b6;margin:30px 0 14px;padding-top:23px}
+.intro{margin:9px 0 18px}.row label{display:flex;align-items:center;gap:5px;font-size:14px}
+#names{display:flex;flex-wrap:wrap;gap:3px}#names button{border-bottom-color:#b5c1b5}
+.pair{margin-top:15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#d5dace}
+article{background:#fcfaf1;padding:14px 17px 9px}article b{font-family:var(--song);font-size:18px}article small{color:#a34630}
+#phrase{font:600 17px/1.9 var(--song);margin:12px 0 10px}.detail{font-size:14px;color:#42554b;line-height:1.85}
+#chart{height:84px;background:linear-gradient(transparent 49%,#d1d6c9 50%,transparent 51%)}#info{font-variant-numeric:tabular-nums}
+details{padding-top:15px;margin-top:21px;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--jade);font-size:15px}details p{max-width:56em}
+@media(max-width:720px){main{width:94%;padding-top:14px}header{gap:10px}h1{font-size:24px}h2{font-size:21px}.choices button,nav button,#names button{padding:6px 8px}nav{margin:0}.tools{gap:6px}#place{font-size:13px;width:6em}button{padding:6px 8px}article{padding:8px}article b{font-size:16px}.pair{grid-template-columns:1fr}#caption{font-size:14px}header>.row:last-child{width:100%;justify-content:space-between}.folio{margin-top:20px}#phrase{font-size:16px}.book{letter-spacing:.05em}}
+</style>
+<main>
+<header>
+ <div class="row"><span class="seal">溪桥</span><h1>一笔过肩</h1><span class="book">候渡图 · 行笔篇</span></div>
+ <div class="row"><div class="choices" aria-label="稿本"><button data-mode="0">上稿</button><button data-mode="1">新稿</button></div>
+ <nav aria-label="观看距离"><button data-at="0">石径</button><button data-at="15">桥岸</button><button data-at="20">近舟</button><button data-at="25">看人</button></nav></div>
+</header>
+<div id="stage"><canvas id="view" width="1620" height="900" aria-label="沿小径走到渡口，近看撑船人的手、衣褶与船篷"></canvas><div id="loading">正在铺纸运墨…</div></div>
+<div class="tools"><button class="primary" id="play">沿径走近</button><input id="track" type="range" min="0" max="25" step=".01" value="20" aria-label="从石径到人物"><span id="place"></span></div>
+<p id="caption"></p>
+<section class="folio" id="study">
+ <div class="top"><h2>哪里该收笔</h2><span class="book">同一道轮廓　两种走法</span></div>
+ <p class="intro">挑一处，慢放这一笔。看笔锋到转弯处怎样慢下来，出弯时又怎样提起。试试「脚后内舷」，看连着写会碰到什么。</p>
+ <div class="top"><div id="names"></div><div class="row"><label><input id="ghost" type="checkbox" checked>衬出原图</label></div></div>
+ <div class="pair">
+  <article><div class="top"><b>顺势连写</b><small id="takeA"></small></div><canvas id="single" width="1000" height="400" aria-label="一气写完"></canvas></article>
+  <article><div class="top"><b>分段再起</b><small id="takeB"></small></div><canvas id="many" width="1000" height="400" aria-label="在预定位置提笔重起"></canvas></article>
+ </div>
+ <div class="tools"><button class="primary" id="rewind">慢放行笔</button><input id="progress" type="range" min="0" max="1000" value="1000" aria-label="本笔回放进度"><small id="percent">100%</small></div>
+ <div class="top"><small>连写时的笔锋　<b style="color:#236d5e">━ 行速</b>　<b style="color:#a44731">━ 按力</b></small><small>各自峰值为准 · 横向为行笔时间</small></div>
+ <canvas id="chart" width="1800" height="148" aria-label="实写时的相对速度与按力曲线"></canvas>
+ <p id="phrase"></p><div class="detail" id="info"></div>
+ <details><summary>怎样试这两种走法</summary>
+ <p>上面的两稿重画了舟子和部分桥岸。这里单独拿出新稿的一道轮廓，保留行笔方向与轻重安排，试着在指定位置离纸、重新落笔。两边各按自己的总时间回放，红点标出笔锋。淡底用来定位，墨线只显示毛束接触，整幅画还会经历洇散与叠墨。</p>
+ <p>试笔时先给出几处要带到的位置和几块要让开的空白。程序对每种走法试写十二次，改变手上的偏转和笔锋的回弹。错过要处、压入空白或接得生硬都会增加代价。平均代价占八成，最差一次占两成，取加权代价最低的走法。这个量只用来比较同一处的几种写法。</p>
+ <p>全景走到桥岸后才开始放大。船身在新稿里按八倍线性采样落墨，旧稿保留原来的四倍采样。近看沿用原来的船层。细节有上限，继续放大只会看见已有的墨边。</p>
+ </details>
+ <details><summary>读画与出处</summary>
+ <p>把领后、风口和衣里连起来的做法，来自读<a href="https://www.sjhtbook.com/upload/file/2023/07/86ef6b14bdb543ee999a3ffc10fe255b.pdf#page=7">《中国人物画线描绘画技法》</a>图⑥。一次起笔，途中有两次顿转，最后才收。</p>
+ <p>李凇在<a href="https://fh.pku.edu.cn/docs/2018-11/20181108123254954835.pdf#page=10">《论〈八十七神仙卷〉与〈朝元仙仗图〉之原位》图八</a>里比较同一位男仙的衣纹。看袖缘如何过肘，衣带挡住之后，两截线的走势如何相接。再看<a href="https://sxrcylg.cn/index.php?a=index&amp;aid=73&amp;c=View&amp;m=home">永乐宫壁画《朝元图》</a>里转笔的做法。</p>
+ </details>
+</section>
+</main>
+<script type="application/json" id="baked">null</script>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="across.js"></script>
+<script src="skiff.js"></script>
+<script src="landing.js"></script>
+<script src="journey.js"></script>
+<script src="fore.js"></script>
+<script src="ridge.js"></script>
+<script src="ferry.js"></script>
+<script src="reserveplan.js"></script>
+<script src="reserveview.js"></script>
+<script src="arcade.js"></script>
+<script src="longboat.js"></script>
+<script src="lineplan.js"></script>
+<script src="carry.js"></script></body></html>
