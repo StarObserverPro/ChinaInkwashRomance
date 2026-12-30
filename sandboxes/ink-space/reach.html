@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溪桥两岸 · 水墨江山</title>
+<style>
+:root{--ink:#203e39;--dust:#597169;--jade:#24544e;--stone:#e1e5dc;--paper:#f9f6eb;--seal:#99432f;--song:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#eff0e9;color:var(--ink);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94%,1210px,158vh);margin:clamp(8px,2.3vh,32px) auto 32px}
+header,nav,.name,.controls,.stops,footer{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between}
+header{margin-bottom:14px}
+h1{font:600 29px/1.55 var(--song);letter-spacing:.12em;margin:0}
+.seal{background:var(--seal);padding:3px 2px 4px 4px;border-radius:3px;color:#fff9eb;letter-spacing:.085em;font:600 14px/1.08 var(--song);transform:rotate(-2deg)}
+small,output{font-size:14px;color:var(--dust)}small{letter-spacing:.075em}
+button{appearance:none;background:transparent;color:var(--jade);border:0;cursor:pointer;font:inherit;font-size:15px;border-radius:5px;padding:7px 15px}
+button:hover{background:#cfdcd3}button:focus-visible,input:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+nav{background:var(--stone);border-radius:7px;padding:4px;gap:2px}
+nav button[aria-pressed=true],#play{background:var(--jade);color:var(--paper)}
+#play{min-width:104px}#play:hover{background:#356961}
+#frame{position:relative;background:var(--paper);box-shadow:0 5px 26px #1e3b3010}
+canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:ew-resize;user-select:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font:18px var(--song);letter-spacing:.15em;background:var(--paper)}
+#loading[hidden]{display:none}
+.controls{margin:15px 0 8px;gap:20px}
+#path{width:100%;min-width:0;flex:1;margin:0;accent-color:var(--jade);cursor:pointer;height:32px}
+output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.stops{gap:4px}.stops button{padding:5px 13px}
+.stops button[aria-pressed=true]{color:var(--seal);background:#eadfd4}
+footer{min-height:44px}
+#note{font:16px/1.8 var(--song);letter-spacing:.025em;margin:0}
+#expand{border:2px solid var(--stone);padding:5px 12px}
+#frame:fullscreen{display:flex;align-items:center;justify-content:center;background:#1c2926}
+#frame:fullscreen canvas{width:min(100vw,180vh)}
+#close{display:none;position:absolute;right:10px;top:10px;background:#f9f6ebed}
+#frame:fullscreen #close{display:block}
+@media(max-width:850px){footer{align-items:flex-start;flex-direction:column-reverse;gap:7px}.stops button{font-size:14px}small{display:none}#note{font-size:15px}.controls{gap:12px}}
+@media(max-width:610px){main{width:96%}header{flex-direction:column;gap:9px;margin-bottom:10px}h1{font-size:24px}nav{width:100%}nav button{flex:1;padding:5px 0}.seal{font-size:12px}#play{min-width:86px;padding:7px}#expand{padding:4px 6px}footer{margin:0 4px}.controls{gap:8px}.stops{width:100%;justify-content:space-between}}
+@media(max-height:510px) and (orientation:landscape){header,footer{display:none}main{width:min(98%,151vh);margin:4px auto}.controls{margin:4px 0}}
+</style>
+<main>
+<header>
+ <div class="name"><span class="seal">水墨<br>江山</span><h1>溪桥两岸</h1><small>候渡图 · 沿岸篇</small></div>
+ <nav aria-label="切换画面"><button data-mode="view" aria-pressed="true">舟行两岸</button><button data-mode="empty" aria-pressed="false">隐舟观水</button><button data-mode="old" aria-pressed="false">对照上稿</button></nav>
+</header>
+<div id="frame"><canvas id="view" width="1620" height="900" aria-label="远山下石桥连着村落。左右拖动画面，沿水岸走过柳树，看到石埠。"></canvas><div id="loading">正在铺纸落墨…</div><button id="close">退出全屏</button></div>
+<div class="controls"><button id="play" disabled>沿岸走</button><input type="range" id="path" min="0" max="1000" value="0" aria-label="沿岸位置"><output id="position" for="path">0%</output><button id="expand">全屏</button></div>
+<footer><p id="note">左右拖动画面，或按「沿岸走」。</p><div class="stops"><button data-stop="0">柳下</button><button data-stop=".52">望桥</button><button data-stop="1">石埠</button></div></footer>
+</main>
+<script type="application/json" id="assets">null</script>
+<script type="application/json" id="plates">null</script>
+<script src="brush.js"></script>
+<script src="world.js"></script>
+<script src="hand.js"></script>
+<script src="nib.js"></script>
+<script src="lessons.js"></script>
+<script src="wash.js"></script>
+<script src="rainbank.js"></script>
+<script src="across.js"></script>
+<script src="fore.js"></script>
+<script src="ridge.js"></script>
+<script src="ferry.js"></script>
+<script src="arcade.js"></script>
+<script src="longboat.js"></script>
+<script src="damp.js"></script>
+<script src="turnink.js"></script>
+<script src="oarsman.js"></script>
+<script src="boathull.js"></script>
+<script src="crossing.js"></script>
+<script src="valley.js"></script>
+<script src="haven.js"></script>
+<script src="willow.js"></script>
+<script src="shoal.js"></script>
+<script src="span.js"></script>
+<script src="water.js"></script>
+<script src="quay.js"></script>
+<script src="shores.js"></script>
+<script src="reach.js"></script>
+</html>

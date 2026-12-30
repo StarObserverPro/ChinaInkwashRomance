@@ -1,5 +1,7 @@
 # 水墨江山
 
+**[溪桥两岸](docs/INK_REACH.md)**　打开 `sandboxes/ink-space/reach.html`，先选「隐舟观水」。沿老柳走向石埠，看桥洞里的远岸和水上倒影，再把舟子放回画面。
+
 **[移舟换面](docs/INK_TURN.md)**　打开 `sandboxes/ink-space/turn.html`，沿岸走向船头，看旧拱线怎样洇开，新露出的篷口怎样接笔。同一机位可以切换整层平移、单一透视和保留侧面的画法。
 
 **[一笔过肩](docs/INK_CARRY.md)**　打开 `sandboxes/ink-space/carry.html`，从桥岸凑近看舟子。拖动慢放，对看一口气写过披风和分段重起的区别，再试试脚后的船舷为什么要断开。
