@@ -119,37 +119,36 @@ const Strategy=(()=>{
  function decision(s,style,focus,budget,seed,balance){
    const evaluate=state=>value(state,style,focus,balance);
    const choices=options(s,budget);
-   const stop=evaluate(s),list=[{id:'stop',score:stop}];
-   const rollouts=6;
+   const stop=evaluate(s),roots=[{id:'stop'}],rollouts=6;
    for(const i of choices){
      const g=groups[i];
      const wet=proof(i,0).some(([j,d])=>d>.1&&s.wet[j]>.28);
-     for(const pause of (wet&&g.role!=='mass'?[false,true]:[false])){
-       const r=rng(hash([seed,s.used,i].join('/')));
-       const trials=[];
-       for(let t=0;t<rollouts;t++){
-         let a=simulate(s,i,t%2,pause),q=evaluate(a);
-         const now=q;
-         for(let depth=0;depth<2;depth++){
-           const next=options(a,budget);
-           if(!next.length)break;
-           let candidate=null,score=-Infinity;
-           // Sample possible continuations, including the option to stop here.
-           for(let j=0;j<Math.min(3,next.length);j++){
-             const b=next.splice(Math.floor(r()*next.length),1)[0];
-             const u=simulate(a,b,r()<.5?0:1,false),v=evaluate(u);
-             if(v>score){candidate=u;score=v}
-           }
-           q=Math.max(q,score);a=candidate
-         }
-         trials.push(.43*now+.57*q)
-       }
-       const mean=avg(trials),risk=Math.sqrt(avg(trials.map(x=>(x-mean)**2)));
-       list.push({i,id:g.id,pause,mean,risk,score:mean-.26*risk})
-     }
+     for(const pause of wet&&g.role!=='mass'?[false,true]:[false])
+       roots.push({i,id:g.id,pause})
    }
-   list.sort((a,b)=>b.score-a.score);
-   const best=list[0].score-stop>.009?list[0]:list.find(x=>x.id==='stop');
+   const {best,list}=InkSearch.compare(roots,
+     {seed:seed+'/'+s.used,trials:rollouts,risk:.26,keep:'stop',margin:.009},
+     r=>Array.from({length:2},()=>Array.from({length:3},()=>[r(),r()<.5?0:1])),
+     (move,future,t)=>{
+       if(move.id==='stop')return stop;
+       let a=simulate(s,move.i,t%2,move.pause),q=evaluate(a);
+       const now=q;
+       for(const draws of future){
+         const next=options(a,budget);
+         let candidate=null,score=q;
+         for(const [u,take] of draws){
+           if(!next.length)break;
+           const idx=next.splice(Math.floor(u*next.length),1)[0];
+           const b=simulate(a,idx,take,false),v=evaluate(b);
+           if(v>score){candidate=b;score=v}
+         }
+         // A stop is absorbing. Never collect a later gain through a state
+         // in which the simulated painter had already laid down the brush.
+         if(!candidate)break;
+         a=candidate;q=score
+       }
+       return .43*now+.57*q
+     });
    return {best,list,stop,rollouts}
  }
  function* paint(style,focus=0,budget=27,seed=19,scale=1,balance=true){

@@ -74,3 +74,6 @@ __pycache__/
 !/sandboxes/ink-space/reach.html
 !/sandboxes/ink-space/reach_bake.py
 !/sandboxes/ink-space/reach_check.py
+!/sandboxes/ink-space/wind.html
+!/sandboxes/ink-space/wind_bake.py
+!/sandboxes/ink-space/wind_check.py

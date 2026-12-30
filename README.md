@@ -1,5 +1,7 @@
 # 水墨江山
 
+**[风过溪桥](docs/INK_WIND.md)**　打开 `sandboxes/ink-space/wind.html`，点「看点水」，在「观鹭」与「看风」之间切换。看同一阵风里，柳梢、桥影和芦苇哪处值得起笔。也可以自己按住等候，松手出喙。
+
 **[溪桥两岸](docs/INK_REACH.md)**　打开 `sandboxes/ink-space/reach.html`，先选「隐舟观水」。沿老柳走向石埠，看桥洞里的远岸和水上倒影，再把舟子放回画面。
 
 **[移舟换面](docs/INK_TURN.md)**　打开 `sandboxes/ink-space/turn.html`，沿岸走向船头，看旧拱线怎样洇开，新露出的篷口怎样接笔。同一机位可以切换整层平移、单一透视和保留侧面的画法。
